@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.next-*/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+.DS_Store
+# internal notes about the live site - keep out of the public repo
+docs/
