@@ -42,21 +42,21 @@ const resumeTone = (s: string) =>
       : "bg-warning-muted text-warning-foreground"
 
 function Chip({ children, cls }: { children: React.ReactNode; cls: string }) {
-  return <span className={cn("inline-flex whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium", cls)}>{children}</span>
+  return <span className={cn("inline-flex whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-normal", cls)}>{children}</span>
 }
 
 const stageStyle: Record<Stage["state"], { cls: string; Icon: React.ComponentType<{ className?: string }>; tip: string }> = {
   pending: { cls: "border-border bg-muted/50 text-muted-foreground", Icon: Circle, tip: "Not done yet" },
-  current: { cls: "border-primary/30 bg-primary/10 text-primary", Icon: Circle, tip: "In this stage now" },
-  done: { cls: "border-success/30 bg-success-muted text-success", Icon: Check, tip: "Cleared this stage (last one reached)" },
-  failed: { cls: "border-danger/30 bg-danger-muted text-danger", Icon: X, tip: "Stopped at this stage" },
+  current: { cls: "border-transparent bg-primary/10 text-primary", Icon: Circle, tip: "In this stage now" },
+  done: { cls: "border-transparent bg-success-muted text-success", Icon: Check, tip: "Cleared this stage (last one reached)" },
+  failed: { cls: "border-transparent bg-danger-muted text-danger", Icon: X, tip: "Stopped at this stage" },
   joined: { cls: "border-success bg-success text-white", Icon: Star, tip: "Joined the company" },
 }
 
 function StageCell({ stage }: { stage: Stage }) {
   const { cls, Icon, tip } = stageStyle[stage.state]
   return (
-    <span title={tip} className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-semibold", cls)}>
+    <span title={tip} className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium", cls)}>
       <Icon className={cn("size-3", stage.state === "current" && "fill-primary")} />
       {stage.label}
     </span>
@@ -64,7 +64,7 @@ function StageCell({ stage }: { stage: Stage }) {
 }
 
 function NewTag() {
-  return <span className="ml-1 rounded bg-primary px-1 py-px text-[9px] font-bold tracking-wide text-primary-foreground">NEW</span>
+  return <span className="ml-1 rounded bg-primary px-1 py-px text-[9px] font-medium tracking-wide text-primary-foreground">NEW</span>
 }
 
 /* ---------- page ---------- */
@@ -86,7 +86,7 @@ export default function ResumeListPage() {
   const toggleExp = (o: string) =>
     setExpFilter((f) => (f.includes(o) ? f.filter((x) => x !== o) : [...f, o]))
 
-  const th = "px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap"
+  const th = "px-3 py-2.5 text-left text-[11px] font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap"
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
@@ -96,7 +96,7 @@ export default function ResumeListPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-5 py-2.5">
           <div>
-            <h1 className="text-base font-semibold text-foreground">Resume</h1>
+            <h1 className="text-base font-medium text-foreground">Resume</h1>
             <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
               <span>Home</span>
               <ChevronRight className="size-3" />
@@ -106,7 +106,7 @@ export default function ResumeListPage() {
         </div>
 
         <main className="min-h-0 flex-1 overflow-auto p-4">
-          <div className="rounded-xl border border-border bg-card shadow-sm">
+          <div className="rounded-xl border border-border bg-card">
             {/* toolbar */}
             <div className="flex flex-wrap items-center justify-end gap-2 border-b border-border px-4 py-3">
               <div className="relative mr-auto w-72 sm:mr-0">
@@ -118,10 +118,10 @@ export default function ResumeListPage() {
                   className="h-9 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/30"
                 />
               </div>
-              <button className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+              <button className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-normal text-primary-foreground hover:bg-primary/90">
                 <Plus className="size-4" /> Resume
               </button>
-              <button className="flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10">
+              <button className="flex items-center gap-1.5 rounded-lg border border-transparent bg-primary/5 px-3 py-2 text-sm font-normal text-primary hover:bg-primary/10">
                 <Download className="size-4" /> Export
               </button>
               <button className="flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted" aria-label="Refresh">
@@ -140,7 +140,7 @@ export default function ResumeListPage() {
                   <button
                     key={e}
                     onClick={() => toggleExp(e)}
-                    className="flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 font-medium text-primary hover:bg-primary/15"
+                    className="flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 font-normal text-primary hover:bg-primary/15"
                   >
                     {e} <X className="size-3" />
                   </button>
@@ -154,7 +154,7 @@ export default function ResumeListPage() {
             {/* table */}
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1250px] border-collapse">
-                <thead className="bg-muted/40">
+                <thead className="bg-[#f0f3f8]">
                   <tr className="border-b border-border">
                     <th className={th}>S.No.</th>
                     <th className={th}>
@@ -185,7 +185,7 @@ export default function ResumeListPage() {
                         <>
                           <div className="fixed inset-0 z-10" onClick={() => setExpOpen(false)} aria-hidden />
                           <div className="absolute left-2 top-full z-20 mt-1 w-48 rounded-lg border border-border bg-popover p-2 normal-case tracking-normal shadow-lg">
-                            <p className="mb-1 px-1 text-[11px] font-semibold text-muted-foreground">Filter by experience</p>
+                            <p className="mb-1 px-1 text-[11px] font-medium text-muted-foreground">Filter by experience</p>
                             {experienceOptions.map((o) => (
                               <label key={o} className="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm font-normal text-foreground hover:bg-muted">
                                 <input
@@ -201,7 +201,7 @@ export default function ResumeListPage() {
                               <button onClick={() => setExpFilter([])} className="text-xs text-muted-foreground hover:text-foreground">
                                 Reset
                               </button>
-                              <button onClick={() => setExpOpen(false)} className="text-xs font-semibold text-primary">
+                              <button onClick={() => setExpOpen(false)} className="text-xs font-medium text-primary">
                                 Done
                               </button>
                             </div>
@@ -231,7 +231,7 @@ export default function ResumeListPage() {
                         <Chip cls="bg-success-muted text-success">{r.refNo}</Chip>
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5">
-                        <Link href={`/resume/${r.id}`} className="font-medium text-primary hover:underline">
+                        <Link href={`/resume/${r.id}`} className="font-normal text-primary hover:underline">
                           {r.name}
                         </Link>
                       </td>

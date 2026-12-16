@@ -28,8 +28,8 @@ export function Sidebar() {
       <div className="flex items-center gap-2.5 px-5 py-5">
         <Sparkles className="size-8 shrink-0 text-sidebar-foreground" />
         <div className="leading-none">
-          <p className="text-base font-extrabold tracking-tight text-sidebar-foreground">TOTAL</p>
-          <p className="text-base font-extrabold tracking-tight text-sidebar-foreground">TIMEPAY</p>
+          <p className="text-base font-semibold tracking-tight text-sidebar-foreground">TOTAL</p>
+          <p className="text-base font-semibold tracking-tight text-sidebar-foreground">TIMEPAY</p>
         </div>
       </div>
 
@@ -41,7 +41,7 @@ export function Sidebar() {
               key={item.label}
               href={item.active ? "/resume" : "#"}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-normal transition-colors",
                 item.active
                   ? "bg-sidebar-accent text-sidebar-accent-foreground"
                   : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",

@@ -23,7 +23,7 @@ const areaCls =
   "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/30"
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{children}</h4>
+  return <h4 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{children}</h4>
 }
 
 function StarPicker({ value, onChange, readOnly }: { value: number; onChange?: (n: number) => void; readOnly?: boolean }) {
@@ -87,9 +87,9 @@ export function TechScorecardModal({
       <div className="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col rounded-xl border border-border bg-card shadow-xl">
         {/* header */}
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-foreground">
+          <h2 className="flex flex-wrap items-center gap-2 text-base font-medium text-foreground">
             Technical Interview Scorecard <span className="text-primary">( {candidate.name} )</span>
-            <span className="inline-flex items-center gap-1 rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700">
+            <span className="inline-flex items-center gap-1 rounded-md border border-transparent bg-violet-50 px-2 py-0.5 text-xs font-normal text-violet-700">
               <Code2 className="size-3" />
               {row.round}
             </span>
@@ -128,14 +128,14 @@ export function TechScorecardModal({
               ["Mode", row.mode],
             ].map(([k, v]) => (
               <div key={k}>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{k}</p>
-                <p className="mt-0.5 text-sm font-semibold text-foreground">{v}</p>
+                <p className="text-[11px] font-normal uppercase tracking-wide text-muted-foreground">{k}</p>
+                <p className="mt-0.5 text-sm font-medium text-foreground">{v}</p>
               </div>
             ))}
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Duration</p>
+              <p className="text-[11px] font-normal uppercase tracking-wide text-muted-foreground">Duration</p>
               {readOnly ? (
-                <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-foreground">
+                <p className="mt-0.5 flex items-center gap-1 text-sm font-medium text-foreground">
                   <Clock className="size-3.5 text-muted-foreground" />
                   {d.duration || "-"}
                 </p>
@@ -150,10 +150,10 @@ export function TechScorecardModal({
             </div>
             <div className="col-span-2 flex items-center gap-3 rounded-lg border border-border bg-muted/30 px-4 py-2 sm:col-span-1">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Overall</p>
-                <p className="text-2xl font-bold leading-none text-foreground">
+                <p className="text-[11px] font-normal uppercase tracking-wide text-muted-foreground">Overall</p>
+                <p className="text-2xl font-medium leading-none text-foreground">
                   {overall ? overall.toFixed(1) : "-"}
-                  <span className="text-sm font-medium text-muted-foreground"> / 5</span>
+                  <span className="text-sm font-normal text-muted-foreground"> / 5</span>
                 </p>
               </div>
             </div>
@@ -173,7 +173,7 @@ export function TechScorecardModal({
           <div>
             <SectionTitle>Skill Ratings</SectionTitle>
             <div className="overflow-hidden rounded-lg border border-border">
-              <div className="hidden grid-cols-[1.3fr_1.2fr_1.8fr] gap-3 border-b border-border bg-muted/40 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground sm:grid">
+              <div className="hidden grid-cols-[1.3fr_1.2fr_1.8fr] gap-3 border-b border-border bg-muted/40 px-3 py-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground sm:grid">
                 <span>Skill</span>
                 <span>Rating</span>
                 <span>Comment</span>
@@ -181,7 +181,7 @@ export function TechScorecardModal({
               <ul className="divide-y divide-border">
                 {d.skills.map((s, i) => (
                   <li key={s.skill} className="grid grid-cols-1 items-center gap-2 px-3 py-2 sm:grid-cols-[1.3fr_1.2fr_1.8fr] sm:gap-3">
-                    <span className="text-sm font-medium text-foreground">{s.skill}</span>
+                    <span className="text-sm font-normal text-foreground">{s.skill}</span>
                     <StarPicker value={s.rating} readOnly={readOnly} onChange={(n) => setSkill(i, { rating: n })} />
                     {readOnly ? (
                       <span className="text-sm text-muted-foreground">{s.comment || "-"}</span>
@@ -234,7 +234,7 @@ export function TechScorecardModal({
                       type="button"
                       onClick={() => set("recommendation", r)}
                       className={cn(
-                        "rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
+                        "rounded-lg border px-3 py-1.5 text-sm font-normal transition-colors",
                         d.recommendation === r
                           ? tone === "success"
                             ? "border-success bg-success-muted text-success"
@@ -268,14 +268,14 @@ export function TechScorecardModal({
             {readOnly ? "Read only. Filled by the technical interviewer." : "Rate every skill and pick a recommendation to submit."}
           </p>
           <div className="flex gap-2">
-            <button onClick={onClose} className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted">
+            <button onClick={onClose} className="rounded-lg border border-border px-4 py-2 text-sm font-normal text-foreground hover:bg-muted">
               {readOnly ? "Close" : "Cancel"}
             </button>
             {!readOnly && (
               <button
                 onClick={() => onSubmit?.(d)}
                 disabled={!canSubmit}
-                className="rounded-lg bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-primary px-5 py-2 text-sm font-normal text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Submit
               </button>

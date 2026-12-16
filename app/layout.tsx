@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Outfit } from 'next/font/google'
 import './globals.css'
 
-const inter = Inter({
+const outfit = Outfit({
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['300', '400', '500', '600'],
+  variable: '--font-outfit',
 })
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || ''
@@ -43,7 +44,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`light ${inter.variable} bg-background`}>
+    <html lang="en" className={`light ${outfit.variable} bg-background`}>
       <body className="font-sans antialiased">
         {children}
       </body>

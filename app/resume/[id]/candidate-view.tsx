@@ -70,7 +70,7 @@ export default function CandidateView() {
               <ArrowLeft className="size-4" />
             </Link>
           <div>
-            <h1 className="text-base font-semibold text-foreground">Candidate Details</h1>
+            <h1 className="text-base font-medium text-foreground">Candidate Details</h1>
             <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
               <span>Home</span>
               <ChevronRight className="size-3" />
@@ -88,7 +88,7 @@ export default function CandidateView() {
                 className="h-9 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/30"
               />
             </div>
-            <button className="flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10">
+            <button className="flex items-center gap-1.5 rounded-lg border border-transparent bg-primary/5 px-3 py-2 text-sm font-normal text-primary hover:bg-primary/10">
               <Mail className="size-4" />
               Email
             </button>
@@ -99,7 +99,7 @@ export default function CandidateView() {
           {/* Left / main column */}
           <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">
             {isSample && (
-              <div className="flex shrink-0 items-center gap-2 rounded-lg border border-info/30 bg-info-muted px-3 py-2 text-xs text-info">
+              <div className="flex shrink-0 items-center gap-2 rounded-lg border border-transparent bg-info-muted px-3 py-2 text-xs text-info">
                 <Info className="size-4 shrink-0" />
                 <span>
                   Demo: only one full profile is built, so <b>{listRow?.name ?? "this candidate"}</b> opens the sample

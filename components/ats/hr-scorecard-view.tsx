@@ -40,7 +40,7 @@ function Section({
 }) {
   return (
     <div className="overflow-hidden rounded-lg border border-border">
-      <div className="flex items-center gap-2 bg-muted/50 px-4 py-2.5 text-sm font-semibold text-foreground">
+      <div className="flex items-center gap-2 bg-muted/50 px-4 py-2.5 text-sm font-medium text-foreground">
         <Icon className="size-4 text-primary" />
         {title}
       </div>
@@ -52,8 +52,8 @@ function Section({
 function KV({ k, v }: { k: string; v: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{k}</p>
-      <div className="mt-0.5 text-sm font-semibold text-foreground">{v || "-"}</div>
+      <p className="text-[11px] font-normal uppercase tracking-wide text-muted-foreground">{k}</p>
+      <div className="mt-0.5 text-sm font-medium text-foreground">{v || "-"}</div>
     </div>
   )
 }
@@ -61,7 +61,7 @@ function KV({ k, v }: { k: string; v: React.ReactNode }) {
 function QA({ q, a, wide }: { q: string; a: React.ReactNode; wide?: boolean }) {
   return (
     <div className={wide ? "sm:col-span-2" : undefined}>
-      <p className="text-xs font-medium text-muted-foreground">{q}</p>
+      <p className="text-xs font-normal text-muted-foreground">{q}</p>
       <div className="mt-0.5 text-sm text-foreground">{a || <span className="text-muted-foreground">-</span>}</div>
     </div>
   )
@@ -83,9 +83,9 @@ export function HrScorecardView({
       <div className="absolute inset-0 bg-primary/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <div className="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col rounded-xl border border-border bg-card shadow-xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-foreground">
+          <h2 className="flex flex-wrap items-center gap-2 text-base font-medium text-foreground">
             Interview Scorecard <span className="text-primary">( {candidate.name} )</span>
-            <span className="inline-flex items-center gap-1 rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+            <span className="inline-flex items-center gap-1 rounded-md border border-transparent bg-primary/10 px-2 py-0.5 text-xs font-normal text-primary">
               <UserCheck className="size-3" />
               HR Round
             </span>
@@ -148,7 +148,7 @@ export function HrScorecardView({
           <Section title="HR Assessment" icon={ClipboardCheck}>
             {record.assessment.length ? (
               <div className="overflow-hidden rounded-lg border border-border">
-                <div className="grid grid-cols-[1.3fr_1fr_1.8fr] gap-3 border-b border-border bg-muted/40 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <div className="grid grid-cols-[1.3fr_1fr_1.8fr] gap-3 border-b border-border bg-muted/40 px-3 py-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                   <span>Category</span>
                   <span>Ranking</span>
                   <span>Comment</span>
@@ -156,7 +156,7 @@ export function HrScorecardView({
                 <ul className="divide-y divide-border">
                   {record.assessment.map((r) => (
                     <li key={r.id} className="grid grid-cols-[1.3fr_1fr_1.8fr] items-center gap-3 px-3 py-2 text-sm">
-                      <span className="font-medium text-foreground">{r.category}</span>
+                      <span className="font-normal text-foreground">{r.category}</span>
                       <span>
                         <ToneBadge tone={rankingTone(r.ranking)}>{r.ranking || "-"}</ToneBadge>
                       </span>
@@ -190,12 +190,12 @@ export function HrScorecardView({
         <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-4">
           <p className="text-xs text-muted-foreground">Read only. Click Edit to change the HR scorecard.</p>
           <div className="flex gap-2">
-            <button onClick={onClose} className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted">
+            <button onClick={onClose} className="rounded-lg border border-border px-4 py-2 text-sm font-normal text-foreground hover:bg-muted">
               Close
             </button>
             <button
               onClick={onEdit}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-normal text-primary-foreground hover:bg-primary/90"
             >
               <Pencil className="size-3.5" /> Edit
             </button>

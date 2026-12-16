@@ -106,9 +106,9 @@ export function HiringProgress({
   const current = steps.find((s) => s.state === "current" || s.state === "failed")
 
   return (
-    <section className="shrink-0 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
+    <section className="shrink-0 rounded-xl border border-border bg-card px-4 py-3">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <h3 className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Route className="size-4 text-primary" />
           Hiring Progress
           <span className="text-[11px] font-normal text-muted-foreground">· built from the rounds below, any number of HR / tech rounds</span>
@@ -116,7 +116,7 @@ export function HiringProgress({
         {current && (
           <span
             className={cn(
-              "rounded-md px-2 py-0.5 text-xs font-semibold",
+              "rounded-md px-2 py-0.5 text-xs font-medium",
               current.state === "failed" ? "bg-danger-muted text-danger" : "bg-primary/10 text-primary",
             )}
           >
@@ -146,7 +146,7 @@ export function HiringProgress({
                 disabled={!clickable}
                 onClick={() => s.row && onOpenRound(s.row)}
                 className={cn(
-                  "relative z-10 flex size-7 items-center justify-center rounded-full border-2 text-[11px] font-bold transition-transform",
+                  "relative z-10 flex size-7 items-center justify-center rounded-full border-2 text-[11px] font-medium transition-transform",
                   dotCls[s.state],
                   clickable && "cursor-pointer hover:scale-110",
                 )}
@@ -162,7 +162,7 @@ export function HiringProgress({
               </button>
               <span
                 className={cn(
-                  "mt-1.5 text-center text-xs font-medium leading-tight",
+                  "mt-1.5 text-center text-xs font-normal leading-tight",
                   s.state === "upcoming" ? "text-muted-foreground" : "text-foreground",
                   s.kind === "hr" && s.state !== "upcoming" && "text-primary",
                   s.kind === "tech" && s.state !== "upcoming" && "text-violet-700",
@@ -176,7 +176,7 @@ export function HiringProgress({
               {s.detail && (
                 <span className="pointer-events-none absolute top-full z-30 mt-1 hidden w-52 rounded-lg border border-border bg-popover p-2 text-center text-[11px] leading-snug text-popover-foreground shadow-lg group-hover:block">
                   {s.detail}
-                  {clickable && <span className="mt-1 block font-medium text-primary">Click to open scorecard</span>}
+                  {clickable && <span className="mt-1 block font-normal text-primary">Click to open scorecard</span>}
                 </span>
               )}
             </li>

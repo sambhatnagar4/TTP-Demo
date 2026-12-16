@@ -3,10 +3,10 @@ import { cn } from "@/lib/utils"
 import type { Tone } from "@/lib/candidate-data"
 
 const toneMap: Record<Tone, string> = {
-  success: "bg-success-muted text-success border-success/20",
-  warning: "bg-warning-muted text-warning-foreground border-warning/30",
-  danger: "bg-danger-muted text-danger border-danger/20",
-  info: "bg-info-muted text-info border-info/20",
+  success: "bg-success-muted text-success border-transparent",
+  warning: "bg-warning-muted text-warning-foreground border-transparent",
+  danger: "bg-danger-muted text-danger border-transparent",
+  info: "bg-info-muted text-info border-transparent",
   neutral: "bg-muted text-muted-foreground border-border",
 }
 
@@ -24,7 +24,7 @@ export function ToneBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-normal",
         active ? toneMap[tone] : "border-border bg-muted/40 text-muted-foreground/60",
         className,
       )}

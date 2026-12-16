@@ -42,16 +42,16 @@ function ActivityRow({ item, last }: { item: Activity; last: boolean }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <p className="text-sm">
-            <span className="font-semibold text-foreground">{item.title}</span>{" "}
+            <span className="font-medium text-foreground">{item.title}</span>{" "}
             <span className="text-muted-foreground">{item.timestamp}</span>
           </p>
           {item.round && (
             <span
               className={cn(
-                "shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-medium",
+                "shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-normal",
                 item.round === "HR Round"
-                  ? "border-primary/25 bg-primary/10 text-primary"
-                  : "border-violet-200 bg-violet-50 text-violet-700",
+                  ? "border-transparent bg-primary/10 text-primary"
+                  : "border-transparent bg-violet-50 text-violet-700",
               )}
             >
               {item.round}
@@ -65,13 +65,13 @@ function ActivityRow({ item, last }: { item: Activity; last: boolean }) {
           )}
         </div>
         <p className="text-xs text-muted-foreground">
-          By <span className="font-medium text-foreground">{item.by}</span>
+          By <span className="font-normal text-foreground">{item.by}</span>
         </p>
         {item.lines && (
           <div className="mt-1.5 space-y-0.5">
             {item.lines.map((l) => (
               <p key={l.label} className="text-xs text-muted-foreground">
-                {l.label} : <span className="font-medium text-foreground">{l.value}</span>
+                {l.label} : <span className="font-normal text-foreground">{l.value}</span>
               </p>
             ))}
           </div>
@@ -91,19 +91,19 @@ function ActivityRow({ item, last }: { item: Activity; last: boolean }) {
 
 export function ActivityPanel() {
   return (
-    <aside className="flex w-full min-h-0 flex-col rounded-xl border border-border bg-card shadow-sm xl:w-96 xl:shrink-0">
+    <aside className="flex w-full min-h-0 flex-col rounded-xl border border-border bg-card xl:w-96 xl:shrink-0">
       <div className="flex items-start justify-between border-b border-border p-4">
-        <h2 className="text-base font-semibold text-foreground">Activity</h2>
+        <h2 className="text-base font-medium text-foreground">Activity</h2>
         <div className="flex gap-5 text-right">
           <div>
-            <p className="text-[11px] font-medium text-muted-foreground">Interview Status</p>
-            <span className="mt-1 inline-flex rounded-md bg-success-muted px-2 py-0.5 text-xs font-semibold text-success">
+            <p className="text-[11px] font-normal text-muted-foreground">Interview Status</p>
+            <span className="mt-1 inline-flex rounded-md bg-success-muted px-2 py-0.5 text-xs font-medium text-success">
               {candidate.interviewStatus}
             </span>
           </div>
           <div>
-            <p className="text-[11px] font-medium text-muted-foreground">Resume Status</p>
-            <span className={cn("mt-1 inline-flex rounded-md px-2 py-0.5 text-xs font-semibold", statusChip(candidate.resumeStatus))}>
+            <p className="text-[11px] font-normal text-muted-foreground">Resume Status</p>
+            <span className={cn("mt-1 inline-flex rounded-md px-2 py-0.5 text-xs font-medium", statusChip(candidate.resumeStatus))}>
               {candidate.resumeStatus}
             </span>
           </div>

@@ -40,7 +40,7 @@ const fmtTime = (hhmm: string) => {
 }
 
 const actionBtn =
-  "flex items-center gap-1.5 rounded-lg bg-primary/10 px-3.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/15"
+  "flex items-center gap-1.5 rounded-lg bg-primary/10 px-3.5 py-2 text-sm font-normal text-primary transition-colors hover:bg-primary/15"
 
 export function DetailTabs({
   onAddScorecard,
@@ -132,10 +132,10 @@ export function DetailTabs({
   ]
 
   return (
-    <section className={cn("relative flex min-h-0 flex-col rounded-xl border border-border bg-card shadow-sm", className)}>
+    <section className={cn("relative flex min-h-0 flex-col rounded-xl border border-border bg-card", className)}>
       {/* Action buttons, same three as the live site */}
       <div className="flex flex-wrap items-center justify-end gap-2 border-b border-border px-3 py-2.5">
-        <button className="mr-auto flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted">
+        <button className="mr-auto flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-normal text-muted-foreground hover:bg-muted">
           <GitCompare className="size-3.5" /> Compare
         </button>
         {/* Kept as it is on the live website: no new design, so inactive in this demo */}
@@ -157,7 +157,7 @@ export function DetailTabs({
               key={t.id}
               onClick={() => setActive(t.id)}
               className={cn(
-                "flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors",
+                "flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-normal transition-colors",
                 active === t.id
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground",
@@ -167,7 +167,7 @@ export function DetailTabs({
               {t.count !== undefined && (
                 <span
                   className={cn(
-                    "rounded-full px-1.5 text-[10px] font-semibold leading-4",
+                    "rounded-full px-1.5 text-[10px] font-medium leading-4",
                     active === t.id ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
                   )}
                 >
@@ -194,7 +194,7 @@ export function DetailTabs({
       </div>
 
       {toast && (
-        <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background shadow-lg">
+        <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-foreground px-4 py-2 text-sm font-normal text-background shadow-lg">
           <CheckCircle2 className="size-4 text-success" />
           {toast}
         </div>
@@ -218,7 +218,7 @@ function InterviewHistory({ items, onView }: { items: InterviewHistoryItem[]; on
   return (
     <div className="overflow-hidden rounded-lg border border-border">
       {/* header row */}
-      <div className="hidden grid-cols-[1.3fr_1.6fr_1fr_1fr_1.6fr_1.5fr_auto] items-center gap-3 border-b border-border bg-muted/40 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground lg:grid">
+      <div className="hidden grid-cols-[1.3fr_1.6fr_1fr_1fr_1.6fr_1.5fr_auto] items-center gap-3 border-b border-border bg-muted/40 px-3 py-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground lg:grid">
         <span>Date</span>
         <span>Interviewer</span>
         <span>Mode</span>
@@ -233,7 +233,7 @@ function InterviewHistory({ items, onView }: { items: InterviewHistoryItem[]; on
             key={it.id}
             className="grid grid-cols-2 items-center gap-x-3 gap-y-2 px-3 py-2 text-sm hover:bg-muted/30 lg:grid-cols-[1.3fr_1.6fr_1fr_1fr_1.6fr_1.5fr_auto]"
           >
-            <span className="font-medium text-foreground">{it.date}</span>
+            <span className="font-normal text-foreground">{it.date}</span>
             <span className="flex items-center gap-1.5 text-foreground">
               <User className="size-3.5 shrink-0 text-muted-foreground" />
               <span className="truncate">{it.interviewer}</span>
@@ -261,7 +261,7 @@ function InterviewHistory({ items, onView }: { items: InterviewHistoryItem[]; on
             <span className="col-span-2 flex justify-end lg:col-span-1">
               <button
                 onClick={() => onView(it)}
-                className="flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+                className="flex items-center gap-1.5 rounded-lg border border-transparent bg-primary/5 px-2.5 py-1 text-xs font-normal text-primary hover:bg-primary/10"
               >
                 <Eye className="size-3.5" /> View
               </button>
@@ -287,8 +287,8 @@ function RoundBadge({ round }: { round: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium",
-        isHr ? "border-primary/25 bg-primary/10 text-primary" : "border-violet-200 bg-violet-50 text-violet-700",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-normal",
+        isHr ? "border-transparent bg-primary/10 text-primary" : "border-transparent bg-violet-50 text-violet-700",
       )}
     >
       <Icon className="size-3" />
@@ -304,8 +304,8 @@ function NotesTab() {
         <article
           key={n.id}
           className={cn(
-            "relative rounded-lg border p-3 shadow-sm",
-            n.pinned ? "border-warning/40 bg-warning-muted/40" : "border-border bg-card",
+            "relative rounded-lg border p-3",
+            n.pinned ? "border-transparent bg-warning-muted/40" : "border-border bg-card",
           )}
         >
           <div className="mb-2 flex items-center justify-between">
@@ -319,7 +319,7 @@ function NotesTab() {
           </div>
           <p className="text-sm leading-relaxed text-foreground">{n.content}</p>
           <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-2 text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">{n.author}</span>
+            <span className="font-normal text-foreground">{n.author}</span>
             <span>{n.date}</span>
           </div>
         </article>
@@ -334,7 +334,7 @@ function FollowUpsTab() {
       {followUps.map((f) => (
         <div key={f.id} className="rounded-lg border border-border p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
               <Clock className="size-4 text-primary" />
               {f.date}
             </span>
@@ -358,7 +358,7 @@ function CallbacksTab({ items }: { items: Callback[] }) {
       {items.map((c) => (
         <div key={c.id} className="rounded-lg border border-border p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
               <CalendarPlus className="size-4 text-primary" />
               {c.date} · {c.time}
             </span>
@@ -386,7 +386,7 @@ function Field({
 }) {
   return (
     <div>
-      <p className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+      <p className="flex items-center gap-1 text-[11px] font-normal text-muted-foreground">
         {Icon && <Icon className="size-3" />}
         {label}
       </p>

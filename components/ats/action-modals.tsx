@@ -12,7 +12,7 @@ export const interviewerOptions = ["Samridh Bhatnagar", "Priyal Harsha", "Devans
 export const modeOptions = ["Online", "In-Person", "Telephonic"]
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{children}</label>
+  return <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-muted-foreground">{children}</label>
 }
 
 function Select({
@@ -63,7 +63,7 @@ function Shell({
       <div className="absolute inset-0 bg-primary/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <div className="relative z-10 w-full max-w-xl rounded-xl border border-border bg-card shadow-xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h2 className="text-base font-semibold text-foreground">
+          <h2 className="text-base font-medium text-foreground">
             {title} <span className="text-primary">( {candidate.name} )</span>
           </h2>
           <button onClick={onClose} className="flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted">
@@ -73,13 +73,13 @@ function Shell({
         </div>
         <div className="space-y-4 p-5">{children}</div>
         <div className="flex justify-end gap-2 border-t border-border px-5 py-4">
-          <button onClick={onClose} className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted">
+          <button onClick={onClose} className="rounded-lg border border-border px-4 py-2 text-sm font-normal text-foreground hover:bg-muted">
             Cancel
           </button>
           <button
             onClick={onSave}
             disabled={!canSave}
-            className="rounded-lg bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-primary px-5 py-2 text-sm font-normal text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Save
           </button>

@@ -88,7 +88,7 @@ const decisions = [
 /* ---------- small form pieces ---------- */
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{children}</label>
+  return <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-muted-foreground">{children}</label>
 }
 
 const fieldCls =
@@ -120,7 +120,7 @@ function MoneyInput({
         className={cn(fieldCls, "pl-7", suffix && "pr-12")}
       />
       {suffix && (
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground">
+        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-normal text-muted-foreground">
           {suffix}
         </span>
       )}
@@ -169,7 +169,7 @@ function YesNo({ name, value, onChange }: { name: string; value: string; onChang
           aria-pressed={value === opt}
           name={name}
           className={cn(
-            "h-9 flex-1 rounded-lg border text-sm font-medium transition-colors",
+            "h-9 flex-1 rounded-lg border text-sm font-normal transition-colors",
             value === opt
               ? opt === "Yes"
                 ? "border-success bg-success-muted text-success"
@@ -198,12 +198,12 @@ function Question({
 }) {
   return (
     <div className={cn("rounded-lg border border-border bg-muted/20 p-3", wide && "sm:col-span-2")}>
-      <p className="mb-2 text-sm font-medium text-foreground">{q}</p>
+      <p className="mb-2 text-sm font-normal text-foreground">{q}</p>
       {children}
       {fills && (
         <p className="mt-1.5 flex items-center gap-1 text-[11px] text-muted-foreground">
           <ArrowRight className="size-3 text-primary" />
-          Shows in summary as <span className="font-semibold text-primary">{fills}</span>
+          Shows in summary as <span className="font-medium text-primary">{fills}</span>
         </p>
       )}
     </div>
@@ -297,7 +297,7 @@ function ScorecardForm({
       <div className="absolute inset-0 bg-primary/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <div className="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col rounded-xl border border-border bg-card shadow-xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h2 className="text-base font-semibold text-foreground">
+          <h2 className="text-base font-medium text-foreground">
             Add Interview Scorecard <span className="text-primary">( {candidate.name} )</span>
           </h2>
           <button onClick={onClose} className="flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted">
@@ -316,11 +316,11 @@ function ScorecardForm({
                   onClick={() => toggle(section.id)}
                   className="flex w-full items-center justify-between gap-2 bg-muted/50 px-4 py-2.5 text-left"
                 >
-                  <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <span className="flex items-center gap-2 text-sm font-medium text-foreground">
                     <Icon className="size-4 text-primary" />
                     {section.title}
                     {section.hint && (
-                      <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                      <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-normal text-primary">
                         {section.hint}
                       </span>
                     )}
@@ -417,7 +417,7 @@ function ScorecardForm({
                                 </button>
                               ))}
                             </div>
-                            <span className="text-sm font-medium text-foreground">{communicationLabels[shownStars] || "Not rated"}</span>
+                            <span className="text-sm font-normal text-foreground">{communicationLabels[shownStars] || "Not rated"}</span>
                           </div>
                         </Question>
                         <Question q="Why do you want to switch your job?" fills="Reason for Switch" wide>
@@ -476,7 +476,7 @@ function ScorecardForm({
                         <button
                           type="button"
                           onClick={addRow}
-                          className="flex items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/15"
+                          className="flex items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-sm font-normal text-primary hover:bg-primary/15"
                         >
                           <Plus className="size-4" /> Add New
                         </button>
@@ -506,7 +506,7 @@ function ScorecardForm({
                             type="button"
                             onClick={() => setDecision(d.label)}
                             className={cn(
-                              "rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
+                              "rounded-lg border px-3 py-1.5 text-sm font-normal transition-colors",
                               decision === d.label
                                 ? d.tone === "success"
                                   ? "border-success bg-success-muted text-success"
@@ -546,12 +546,12 @@ function ScorecardForm({
         <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-4">
           <p className="text-xs text-muted-foreground">Saving updates the HR Quick Summary on the candidate page.</p>
           <div className="flex gap-2">
-            <button onClick={onClose} className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted">
+            <button onClick={onClose} className="rounded-lg border border-border px-4 py-2 text-sm font-normal text-foreground hover:bg-muted">
               Cancel
             </button>
             <button
               onClick={save}
-              className="rounded-lg bg-primary px-5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className="rounded-lg bg-primary px-5 py-2 text-sm font-normal text-primary-foreground hover:bg-primary/90"
             >
               Save
             </button>

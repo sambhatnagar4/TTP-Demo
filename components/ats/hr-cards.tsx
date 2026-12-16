@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 function SummaryCell({ item }: { item: SummaryItem }) {
   return (
     <div className="min-w-0">
-      <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+      <p className="mb-1 text-[11px] font-normal uppercase tracking-wide text-muted-foreground">
         {item.label}
       </p>
 
@@ -27,13 +27,13 @@ function SummaryCell({ item }: { item: SummaryItem }) {
       ) : item.tone ? (
         <ToneBadge tone={item.tone}>{item.value}</ToneBadge>
       ) : (
-        <p className="truncate text-sm font-semibold text-foreground">{item.value}</p>
+        <p className="truncate text-sm font-medium text-foreground">{item.value}</p>
       )}
 
       {item.formValue && (
         <p
           title="Different from the employment form. Ask the candidate why."
-          className="mt-1 inline-flex items-center gap-1 rounded-md border border-warning/40 bg-warning-muted px-1.5 py-0.5 text-[11px] font-medium text-warning-foreground"
+          className="mt-1 inline-flex items-center gap-1 rounded-md border border-transparent bg-warning-muted px-1.5 py-0.5 text-[11px] font-normal text-warning-foreground"
         >
           <AlertTriangle className="size-3" />
           Form: {item.formValue}
@@ -66,26 +66,26 @@ export function HrQuickSummary({
   return (
     <section
       className={cn(
-        "shrink-0 rounded-xl border bg-card shadow-sm transition-all duration-700",
+        "shrink-0 rounded-xl border bg-card transition-all duration-700",
         justUpdated ? "border-primary ring-2 ring-primary/30" : "border-border",
       )}
     >
       <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <h3 className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Gauge className="size-4 text-primary" />
           HR Quick Summary
           <span className="text-[11px] font-normal text-muted-foreground">· filled from the Interview Scorecard</span>
           {diffCount > 0 && (
             <span
               title="Answers in the screening call that differ from the employment form"
-              className="inline-flex items-center gap-1 rounded-md border border-warning/40 bg-warning-muted px-2 py-0.5 text-[11px] font-semibold text-warning-foreground"
+              className="inline-flex items-center gap-1 rounded-md border border-transparent bg-warning-muted px-2 py-0.5 text-[11px] font-medium text-warning-foreground"
             >
               <AlertTriangle className="size-3" />
               {diffCount} {diffCount === 1 ? "difference" : "differences"} from employment form
             </span>
           )}
         </h3>
-        <span className={cn("inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold", badgeTone[tone])}>
+        <span className={cn("inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium", badgeTone[tone])}>
           <Icon className="size-3.5" />
           {recommendation}
         </span>
