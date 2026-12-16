@@ -12,10 +12,7 @@ import {
   ChevronDown,
   ChevronsUpDown,
   FileText,
-  Check,
   X,
-  Star,
-  Circle,
 } from "lucide-react"
 import { Sidebar } from "@/components/ats/sidebar"
 import { TopBar } from "@/components/ats/top-bar"
@@ -45,19 +42,17 @@ function Chip({ children, cls }: { children: React.ReactNode; cls: string }) {
   return <span className={cn("inline-flex whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-normal", cls)}>{children}</span>
 }
 
-const stageStyle: Record<Stage["state"], { cls: string; Icon: React.ComponentType<{ className?: string }>; tip: string }> = {
-  pending: { cls: "border-border bg-muted/50 text-muted-foreground", Icon: Circle, tip: "Not done yet" },
-  current: { cls: "border-transparent bg-primary/10 text-primary", Icon: Circle, tip: "In this stage now" },
-  done: { cls: "border-transparent bg-success-muted text-success", Icon: Check, tip: "Cleared this stage (last one reached)" },
-  failed: { cls: "border-transparent bg-danger-muted text-danger", Icon: X, tip: "Stopped at this stage" },
-  joined: { cls: "border-success bg-success text-white", Icon: Star, tip: "Joined the company" },
+const stageTip: Record<Stage["state"], string> = {
+  pending: "Not done yet",
+  current: "In this stage now",
+  done: "Cleared this stage (last one reached)",
+  failed: "Stopped at this stage",
+  joined: "Joined the company",
 }
 
 function StageCell({ stage }: { stage: Stage }) {
-  const { cls, Icon, tip } = stageStyle[stage.state]
   return (
-    <span title={tip} className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium", cls)}>
-      <Icon className={cn("size-3", stage.state === "current" && "fill-primary")} />
+    <span title={stageTip[stage.state]} className="whitespace-nowrap">
       {stage.label}
     </span>
   )
