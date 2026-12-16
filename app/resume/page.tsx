@@ -31,13 +31,6 @@ const interviewTone: Record<string, string> = {
   Unresponsive: "bg-danger-muted text-danger",
 }
 
-const resumeTone = (s: string) =>
-  ["Acknowledge", "Submitted", "Shortlisted", "Joined"].includes(s)
-    ? "bg-success-muted text-success"
-    : ["Rejected", "No Openings", "Did Not Appear", "Not Interested", "Did Not Join"].includes(s)
-      ? "bg-danger-muted text-danger"
-      : "bg-warning-muted text-warning-foreground"
-
 function Chip({ children, cls }: { children: React.ReactNode; cls: string }) {
   return <span className={cn("inline-flex whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-normal", cls)}>{children}</span>
 }
@@ -214,7 +207,7 @@ export default function ResumeListPage() {
                     </th>
 
                     <th className={th}>Interview Status</th>
-                    <th className={th}>Resume Status</th>
+                    <th className={th}>Location</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -245,9 +238,7 @@ export default function ResumeListPage() {
                       <td className="px-3 py-2.5">
                         <Chip cls={interviewTone[r.interviewStatus] ?? "bg-muted text-muted-foreground"}>{r.interviewStatus}</Chip>
                       </td>
-                      <td className="px-3 py-2.5">
-                        <Chip cls={resumeTone(r.resumeStatus)}>{r.resumeStatus}</Chip>
-                      </td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-foreground">{r.location}</td>
                     </tr>
                   ))}
                   {rows.length === 0 && (

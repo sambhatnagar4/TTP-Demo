@@ -1,5 +1,7 @@
 /* Sample rows for the Resume list page (demo only, made-up people). */
 
+import { initialHrAnswers } from "./candidate-data"
+
 export type StageState = "pending" | "current" | "done" | "failed" | "joined"
 
 /** Stage = only the current / last stage the candidate reached. */
@@ -14,6 +16,8 @@ export type ResumeRow = {
   phone: string
   domain: string
   experience: string
+  /** native place, from the HR scorecard answer "What is your native place?" */
+  location: string
   stage: Stage
   interviewStatus: string
   resumeStatus: string
@@ -29,6 +33,7 @@ export const resumeRows: ResumeRow[] = [
     phone: "9800000100",
     domain: "AI/ ML",
     experience: "2-3 Years",
+    location: initialHrAnswers.nativePlace,
     stage: { label: "Tech 3", state: "done" },
     interviewStatus: "Conducted",
     resumeStatus: "Shortlisted",
@@ -42,6 +47,7 @@ export const resumeRows: ResumeRow[] = [
     phone: "9800000101",
     domain: "Content Writing",
     experience: "Fresher",
+    location: "Jaipur",
     stage: { label: "Form", state: "pending" },
     interviewStatus: "Pending",
     resumeStatus: "Acknowledge",
@@ -55,6 +61,7 @@ export const resumeRows: ResumeRow[] = [
     phone: "9800000102",
     domain: "Technical Development",
     experience: "1-2 Years",
+    location: "Udaipur",
     stage: { label: "Form", state: "done" },
     interviewStatus: "Pending",
     resumeStatus: "Submitted",
@@ -68,6 +75,7 @@ export const resumeRows: ResumeRow[] = [
     phone: "9800000103",
     domain: "UI/ UX and Graphics Designing",
     experience: "3-4 Years",
+    location: "Ajmer",
     stage: { label: "HR Round", state: "current" },
     interviewStatus: "Scheduled",
     resumeStatus: "Submitted",
@@ -81,6 +89,7 @@ export const resumeRows: ResumeRow[] = [
     phone: "9800000104",
     domain: "Technical Development",
     experience: "2-3 Years",
+    location: "Bikaner",
     stage: { label: "Tech 1", state: "current" },
     interviewStatus: "Forwarded",
     resumeStatus: "Submitted",
@@ -94,6 +103,7 @@ export const resumeRows: ResumeRow[] = [
     phone: "9800000105",
     domain: "QA Analysts/ QA Tester",
     experience: "4+ Years",
+    location: "Pune",
     stage: { label: "Tech 2", state: "failed" },
     interviewStatus: "Conducted",
     resumeStatus: "Rejected",
@@ -107,6 +117,7 @@ export const resumeRows: ResumeRow[] = [
     phone: "9800000106",
     domain: "Accounting",
     experience: "0-1 Years",
+    location: "Kota",
     stage: { label: "HR Round", state: "failed" },
     interviewStatus: "Conducted",
     resumeStatus: "No Openings",
@@ -120,6 +131,7 @@ export const resumeRows: ResumeRow[] = [
     phone: "9800000107",
     domain: "AI/ ML",
     experience: "2-3 Years",
+    location: "Bhopal",
     stage: { label: "Tech 2", state: "current" },
     interviewStatus: "Scheduled",
     resumeStatus: "Submitted",
@@ -133,6 +145,7 @@ export const resumeRows: ResumeRow[] = [
     phone: "9800000108",
     domain: "Technical Development",
     experience: "3-4 Years",
+    location: "Jodhpur",
     stage: { label: "Joined", state: "joined" },
     interviewStatus: "Conducted",
     resumeStatus: "Joined",
@@ -146,6 +159,7 @@ export const resumeRows: ResumeRow[] = [
     phone: "9800000109",
     domain: "Client Communication",
     experience: "1-2 Years",
+    location: "Ahmedabad",
     stage: { label: "HR Round", state: "done" },
     interviewStatus: "Conducted",
     resumeStatus: "On Hold",
@@ -159,6 +173,7 @@ export const resumeRows: ResumeRow[] = [
     phone: "9800000110",
     domain: "Cyber Security",
     experience: "Fresher",
+    location: "Lucknow",
     stage: { label: "HR Round", state: "failed" },
     interviewStatus: "Not Appeared",
     resumeStatus: "Did Not Appear",
@@ -172,6 +187,7 @@ export const resumeRows: ResumeRow[] = [
     phone: "9800000111",
     domain: "Digital Marketing/ SEO",
     experience: "4+ Years",
+    location: "Delhi",
     stage: { label: "Offer", state: "current" },
     interviewStatus: "Conducted",
     resumeStatus: "Shortlisted",

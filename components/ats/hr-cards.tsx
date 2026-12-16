@@ -39,6 +39,8 @@ function SummaryCell({ item }: { item: SummaryItem }) {
           Form: {item.formValue}
         </p>
       )}
+
+      {item.note && <p className="mt-1 text-[11px] text-muted-foreground">{item.note}</p>}
     </div>
   )
 }

@@ -19,7 +19,7 @@ import {
   candidate,
   type HrAnswers,
   experienceOptions,
-  noticeOptions,
+  noticeDays,
   referenceOptions,
   communicationLabels,
   hrQuestionList,
@@ -158,19 +158,32 @@ function Select({
   )
 }
 
-function YesNo({ name, value, onChange }: { name: string; value: string; onChange: (v: "Yes" | "No") => void }) {
+function YesNo({
+  name,
+  value,
+  onChange,
+  disabled,
+}: {
+  name: string
+  value: string
+  onChange: (v: "Yes" | "No") => void
+  disabled?: boolean
+}) {
   return (
     <div className="flex gap-2">
       {(["Yes", "No"] as const).map((opt) => (
         <button
           key={opt}
           type="button"
+          disabled={disabled}
           onClick={() => onChange(opt)}
           aria-pressed={value === opt}
           name={name}
           className={cn(
             "h-9 flex-1 rounded-lg border text-sm font-normal transition-colors",
-            value === opt
+            disabled
+              ? "cursor-not-allowed border-input bg-muted/60 text-muted-foreground/50"
+              : value === opt
               ? opt === "Yes"
                 ? "border-success bg-success-muted text-success"
                 : "border-danger bg-danger-muted text-danger"
@@ -180,6 +193,67 @@ function YesNo({ name, value, onChange }: { name: string; value: string; onChang
           {opt}
         </button>
       ))}
+    </div>
+  )
+}
+
+/** Notice period: Immediate, or a number of days. "Negotiable?" only opens when days are entered. */
+function NoticePeriod({
+  value,
+  negotiable,
+  onChange,
+  onNegotiable,
+}: {
+  value: string
+  negotiable: string
+  onChange: (v: string) => void
+  onNegotiable: (v: "Yes" | "No" | "") => void
+}) {
+  const immediate = value === "Immediate"
+  const days = noticeDays(value)
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div>
+        <p className="mb-1 text-[11px] text-muted-foreground">Notice period</p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            aria-pressed={immediate}
+            onClick={() => {
+              onChange(immediate ? "" : "Immediate")
+              onNegotiable("")
+            }}
+            className={cn(
+              "h-9 shrink-0 rounded-lg border px-3 text-sm transition-colors",
+              immediate ? "border-success bg-success-muted text-success" : "border-input text-muted-foreground hover:bg-muted",
+            )}
+          >
+            Immediate
+          </button>
+          <div className="relative flex-1">
+            <input
+              inputMode="numeric"
+              value={days ? String(days) : ""}
+              onChange={(e) => {
+                const n = e.target.value.replace(/[^0-9]/g, "").slice(0, 3)
+                onChange(n && Number(n) > 0 ? `${Number(n)} Days` : "")
+                if (!n || Number(n) === 0) onNegotiable("")
+              }}
+              placeholder="or no. of days"
+              className={cn(fieldCls, "pr-12")}
+            />
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+              days
+            </span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p className={cn("mb-1 text-[11px]", days ? "text-muted-foreground" : "text-muted-foreground/50")}>
+          Is the notice period negotiable?
+        </p>
+        <YesNo name="noticeNegotiable" value={negotiable} onChange={onNegotiable} disabled={!days} />
+      </div>
     </div>
   )
 }
@@ -370,11 +444,16 @@ function ScorecardForm({
                         <Question q="How much total work experience do you have?" fills="Experience">
                           <Select value={hr.experience} onChange={(v) => set("experience", v)} placeholder="Select Experience" options={experienceOptions} />
                         </Question>
-                        <Question q="What is your notice period?" fills="Notice Period">
-                          <Select value={hr.noticePeriod} onChange={(v) => set("noticePeriod", v)} placeholder="Select Notice Period" options={noticeOptions} />
-                        </Question>
                         <Question q="Where do you live right now?" fills="Current Location">
                           <Input value={hr.currentLocation} onChange={(e) => set("currentLocation", e.target.value)} placeholder="City" />
+                        </Question>
+                        <Question q="What is your notice period?" fills="Notice Period" wide>
+                          <NoticePeriod
+                            value={hr.noticePeriod}
+                            negotiable={hr.noticeNegotiable}
+                            onChange={(v) => set("noticePeriod", v)}
+                            onNegotiable={(v) => set("noticeNegotiable", v)}
+                          />
                         </Question>
                         <Question q="What is your native place?" fills="Native Place">
                           <Input value={hr.nativePlace} onChange={(e) => set("nativePlace", e.target.value)} placeholder="City / Town" />

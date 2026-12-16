@@ -54,6 +54,8 @@ export type SummaryItem = {
   clamp?: boolean
   /** set when the screening answer differs from what the candidate wrote in the employment form */
   formValue?: string
+  /** small extra line under the value (e.g. notice period negotiable or not) */
+  note?: string
 }
 
 export const hrRecommendation: { label: string; tone: Tone } = {
@@ -91,6 +93,8 @@ export type HrAnswers = {
   currentLocation: string
   nativePlace: string
   noticePeriod: string
+  /** only asked when the notice period is a number of days (not Immediate) */
+  noticeNegotiable: "Yes" | "No" | ""
   relocate: "Yes" | "No" | ""
   lastSalary: string
   currentCtc: string
@@ -108,6 +112,7 @@ export const initialHrAnswers: HrAnswers = {
   currentLocation: "Indore",
   nativePlace: "Indore",
   noticePeriod: "Immediate",
+  noticeNegotiable: "",
   relocate: "Yes",
   lastSalary: "55000",
   currentCtc: "6.6",
@@ -125,6 +130,20 @@ export const referenceOptions = ["Employee Referral", "Website", "Job Portal", "
 export const communicationLabels = ["", "Poor", "Below Average", "Average", "Good", "Excellent"]
 
 const dash = (v: string) => (v && v.trim() ? v : "-")
+
+/** number of notice days, or 0 for Immediate / empty */
+export const noticeDays = (v: string) => {
+  const m = /^(\d+)/.exec((v ?? "").trim())
+  return m ? Number(m[1]) : 0
+}
+
+/** "Negotiable" / "Not negotiable" only when a number of days was given and the question was answered */
+export const negotiableNote = (a: Pick<HrAnswers, "noticePeriod" | "noticeNegotiable">) =>
+  noticeDays(a.noticePeriod) > 0 && a.noticeNegotiable
+    ? a.noticeNegotiable === "Yes"
+      ? "Negotiable"
+      : "Not negotiable"
+    : undefined
 
 /* ---------- Employment form vs screening interview ----------
    Top card = what the candidate filled in the online employment form.
@@ -161,6 +180,7 @@ export function buildQuickSummary(a: HrAnswers): SummaryItem[] {
       label: "Notice Period",
       value: dash(a.noticePeriod),
       tone: !a.noticePeriod ? undefined : a.noticePeriod === "Immediate" ? "success" : "warning",
+      note: negotiableNote(a),
     },
     {
       label: "Willing to Relocate",

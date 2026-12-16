@@ -16,6 +16,7 @@ import {
   candidate,
   communicationLabels,
   hrQuestionList,
+  negotiableNote,
   type HrScorecardRecord,
   type Tone,
 } from "@/lib/candidate-data"
@@ -119,7 +120,10 @@ export function HrScorecardView({
               <QA q="What is your current designation?" a={a.designation} />
               <QA q="Which company are you working in right now?" a={a.company} />
               <QA q="How much total work experience do you have?" a={a.experience} />
-              <QA q="What is your notice period?" a={a.noticePeriod} />
+              <QA
+                q="What is your notice period?"
+                a={a.noticePeriod && negotiableNote(a) ? `${a.noticePeriod} · ${negotiableNote(a)}` : a.noticePeriod}
+              />
               <QA q="Where do you live right now?" a={a.currentLocation} />
               <QA q="What is your native place?" a={a.nativePlace} />
               <QA q="Are you willing to relocate to Jodhpur?" a={a.relocate} />
