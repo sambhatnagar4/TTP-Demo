@@ -12,6 +12,7 @@ import {
   privilegeTypes,
   validityText,
   weekDays,
+  weekNames,
   type PrivilegeCategory,
   type PrivilegeRequest,
   type RequestItem,
@@ -101,7 +102,8 @@ export function NewRequestModal({
             {
               typeId,
               limit: t.limit ? Math.min(t.limit.default, allowedFor(typeId)?.maxLimit ?? Infinity) : undefined,
-              days: [...weekDays],
+              days: t.defaultDays ? [...t.defaultDays] : [...weekDays],
+              weeks: t.weeks ? [...t.weeks.default] : undefined,
             },
           ],
     )
@@ -113,7 +115,7 @@ export function NewRequestModal({
 
   const errors = {
     employee: !employeeId,
-    items: items.length === 0 || items.some((i) => i.days.length === 0),
+    items: items.length === 0 || items.some((i) => i.days.length === 0 || (i.weeks !== undefined && i.weeks.length === 0)),
     caps: items.some((i) => {
       const max = allowedFor(i.typeId)?.maxLimit
       return max !== undefined && (i.limit ?? 0) > max
@@ -207,7 +209,7 @@ export function NewRequestModal({
               2. Privileges <span className="text-xs text-muted-foreground">(pick one or more)</span>
             </p>
             {tried && errors.items && (
-              <p className="mb-2 text-xs text-danger">Pick at least one privilege, each with at least one day.</p>
+              <p className="mb-2 text-xs text-danger">Pick at least one privilege, each with at least one day (and week, where asked).</p>
             )}
             {tried && errors.caps && <p className="mb-2 text-xs text-danger">A limit is above the max HR allows you.</p>}
             <div className="space-y-4">
@@ -284,6 +286,30 @@ export function NewRequestModal({
                                     )
                                   })}
                                 </div>
+                                {item.weeks && (
+                                  <div className="flex items-center gap-1">
+                                    <span className="mr-1 text-xs text-muted-foreground">Weeks of the month</span>
+                                    {weekNames.map((w, n) => {
+                                      const wk = n + 1
+                                      const on = item.weeks!.includes(wk)
+                                      return (
+                                        <button
+                                          key={w}
+                                          type="button"
+                                          onClick={() =>
+                                            patch(t.id, { weeks: on ? item.weeks!.filter((x) => x !== wk) : [...item.weeks!, wk] })
+                                          }
+                                          className={cn(
+                                            "h-7 w-9 rounded-md text-xs transition-colors",
+                                            on ? "bg-primary/10 text-primary" : "bg-muted/60 text-muted-foreground",
+                                          )}
+                                        >
+                                          {w}
+                                        </button>
+                                      )
+                                    })}
+                                  </div>
+                                )}
                                 <p className="w-full text-[11px] text-muted-foreground">System change: {t.effect}</p>
                               </div>
                             )}

@@ -14,6 +14,10 @@ export type PrivilegeType = {
   effect: string
   /** optional limit the requester sets, e.g. "late by up to 60 minutes" */
   limit?: { label: string; unit: string; default: number; /** HR can set a max for each requester */ cap?: boolean }
+  /** days ticked when a requester adds it (default: all working days) */
+  defaultDays?: string[]
+  /** requester also picks which weeks of the month, e.g. 2nd and 4th */
+  weeks?: { default: number[] }
   /** company-wide switch: off = nobody can request it */
   enabled: boolean
 }
@@ -122,6 +126,17 @@ export const privilegeTypes: PrivilegeType[] = [
     enabled: true,
   },
   {
+    id: "saturday_off",
+    name: "Saturday off",
+    category: "Leave & Work",
+    description: "Does not need to come on some Saturdays of the month.",
+    effect: "The picked Saturdays are marked as weekly off: no absent mark, no deduction.",
+    limit: { label: "Off on up to", unit: "Saturdays / month", default: 2, cap: true },
+    defaultDays: ["Sat"],
+    weeks: { default: [2, 4] },
+    enabled: true,
+  },
+  {
     id: "overtime",
     name: "Overtime eligible",
     category: "Leave & Work",
@@ -200,6 +215,7 @@ export const initialRequesters: Requester[] = [
       { typeId: "early_leave", maxLimit: 45 },
       { typeId: "out_no_punch", maxLimit: 120 },
       { typeId: "no_reminders" },
+      { typeId: "saturday_off", maxLimit: 2 },
     ],
     addedBy: "Neha Kapoor",
     addedOn: "02 Dec 2026",
@@ -222,6 +238,7 @@ export const initialRequesters: Requester[] = [
 
 /** log of HR changes to who can request what */
 export const initialRequesterLog: HistoryEntry[] = [
+  { on: "15 Dec 2026 04:40 PM", by: "Neha Kapoor", text: "Amit Verma: added Saturday off; Saturday off max 2 Saturdays / month" },
   { on: "10 Dec 2026 12:15 PM", by: "Neha Kapoor", text: "Kavya Rathore: removed Late arrival allowed" },
   { on: "02 Dec 2026 10:30 AM", by: "Neha Kapoor", text: "Added Amit Verma (Own team) with 6 privileges" },
   { on: "02 Dec 2026 10:28 AM", by: "Neha Kapoor", text: "Added Kavya Rathore (Own team) with 5 privileges" },
@@ -233,6 +250,8 @@ export type RequestItem = {
   typeId: string
   limit?: number
   days: string[]
+  /** weeks of the month (1-5), only for privileges with `weeks` */
+  weeks?: number[]
   /** set by approvers; undefined = still asked for */
   decision?: "approved" | "rejected"
 }
@@ -461,6 +480,19 @@ export const TODAY = "2026-12-17"
 export const nowStamp = () => "17 Dec 2026 " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }).toUpperCase()
 
 export const daysText = (days: string[]) => (days.length === weekDays.length ? "All working days" : days.join(", "))
+
+export const weekNames = ["1st", "2nd", "3rd", "4th", "5th"]
+
+/** "2nd & 4th week" / "every week" */
+export const weeksText = (weeks?: number[]) => {
+  if (!weeks) return ""
+  if (weeks.length === 5) return "every week"
+  const names = [...weeks].sort().map((w) => weekNames[w - 1])
+  return (names.length > 1 ? names.slice(0, -1).join(", ") + " & " + names[names.length - 1] : names[0]) + " week of the month"
+}
+
+/** days + weeks in one line, e.g. "Sat · 2nd & 4th week of the month" */
+export const scheduleText = (i: RequestItem) => [daysText(i.days), weeksText(i.weeks)].filter(Boolean).join(" · ")
 
 export const limitText = (item: RequestItem) => {
   const t = privilegeById(item.typeId)

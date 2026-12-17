@@ -766,6 +766,12 @@ export default function PrivilegesPage() {
                                     limit: {t.limit.label.toLowerCase()} {t.limit.default} {t.limit.unit}
                                   </span>
                                 )}
+                                {t.defaultDays && (
+                                  <span className="rounded-md bg-muted px-1.5 py-0.5 text-muted-foreground">days: {t.defaultDays.join(", ")}</span>
+                                )}
+                                {t.weeks && (
+                                  <span className="rounded-md bg-muted px-1.5 py-0.5 text-muted-foreground">picks weeks of the month</span>
+                                )}
                                 <span className="rounded-md bg-muted px-1.5 py-0.5 text-muted-foreground">
                                   {holders} {holders === 1 ? "employee has" : "employees have"} it
                                 </span>

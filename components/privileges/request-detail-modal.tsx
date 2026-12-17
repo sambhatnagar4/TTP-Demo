@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { Check, CircleDot, Clock, CornerUpLeft, Minus, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
-  daysText,
+  scheduleText,
   employeeById,
   limitText,
   privilegeById,
@@ -147,7 +147,7 @@ export function RequestDetailModal({
                     <div className="min-w-0">
                       <p className={cn("text-sm text-foreground", rejected && "line-through")}>{t.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {[limitText(i), daysText(i.days)].filter(Boolean).join(" · ")}
+                        {[limitText(i), scheduleText(i)].filter(Boolean).join(" · ")}
                         {rejected && " · not approved"}
                       </p>
                       <p className="mt-0.5 text-[11px] text-muted-foreground">System change: {t.effect}</p>

@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
-import { privilegeTypes, type PrivilegeCategory, type PrivilegeType } from "@/lib/privileges-data"
+import { privilegeTypes, weekDays, weekNames, type PrivilegeCategory, type PrivilegeType } from "@/lib/privileges-data"
 import { Label, Modal, btn, fieldCls } from "./ui"
 
 const categories: PrivilegeCategory[] = ["Timing", "Punch & Location", "Leave & Work"]
-const units = ["min", "min / day", "hrs", "hrs / week", "days / month", "times / month"]
+const unitIdeas = ["min", "min / day", "hrs", "hrs / week", "days / month", "times / month", "Saturdays / month"]
 
 /** Management adds a new privilege type to the company list. */
 export function AddPrivilegeModal({
@@ -24,7 +24,10 @@ export function AddPrivilegeModal({
   const [effect, setEffect] = useState("")
   const [hasLimit, setHasLimit] = useState(false)
   const [limitLabel, setLimitLabel] = useState("Up to")
-  const [unit, setUnit] = useState(units[0])
+  const [unit, setUnit] = useState("days / month")
+  const [days, setDays] = useState<string[]>([...weekDays])
+  const [useWeeks, setUseWeeks] = useState(false)
+  const [weeks, setWeeks] = useState<number[]>([2, 4])
   const [def, setDef] = useState("30")
   const [cap, setCap] = useState(true)
   const [on, setOn] = useState(true)
@@ -38,7 +41,10 @@ export function AddPrivilegeModal({
     setEffect("")
     setHasLimit(false)
     setLimitLabel("Up to")
-    setUnit(units[0])
+    setUnit("days / month")
+    setDays([...weekDays])
+    setUseWeeks(false)
+    setWeeks([2, 4])
     setDef("30")
     setCap(true)
     setOn(true)
@@ -50,7 +56,8 @@ export function AddPrivilegeModal({
     name: name.trim().length < 3 || duplicate,
     description: description.trim().length < 5,
     effect: effect.trim().length < 5,
-    limit: hasLimit && (!limitLabel.trim() || !(Number(def) > 0)),
+    limit: hasLimit && (!limitLabel.trim() || !unit.trim() || !(Number(def) > 0)),
+    days: days.length === 0 || (useWeeks && weeks.length === 0),
   }
   const hasError = Object.values(errors).some(Boolean)
 
@@ -64,7 +71,9 @@ export function AddPrivilegeModal({
       category,
       description: description.trim(),
       effect: effect.trim(),
-      limit: hasLimit ? { label: limitLabel.trim(), unit, default: Number(def), cap } : undefined,
+      limit: hasLimit ? { label: limitLabel.trim(), unit: unit.trim(), default: Number(def), cap } : undefined,
+      defaultDays: days.length === weekDays.length ? undefined : weekDays.filter((d) => days.includes(d)),
+      weeks: useWeeks ? { default: [...weeks].sort() } : undefined,
       enabled: on,
     })
   }
@@ -134,30 +143,38 @@ export function AddPrivilegeModal({
         <div className="rounded-lg border border-border p-3">
           <label className="flex items-center gap-2 text-sm text-foreground">
             <input type="checkbox" checked={hasLimit} onChange={(e) => setHasLimit(e.target.checked)} className="size-4 accent-primary" />
-            Has a limit (a number the requester sets)
+            Has a number limit
           </label>
+          <p className="mt-0.5 pl-6 text-[11px] text-muted-foreground">The team leader types a number when requesting, e.g. “Off on up to 2 Saturdays / month”.</p>
           {hasLimit && (
             <div className="mt-3 space-y-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <Label required>Label</Label>
+                  <Label required>Text before number</Label>
                   <input
                     value={limitLabel}
                     onChange={(e) => setLimitLabel(e.target.value)}
-                    placeholder="e.g. Up to"
+                    placeholder="e.g. Off on up to"
                     className={cn(fieldCls, tried && errors.limit && !limitLabel.trim() && "border-danger")}
                   />
                 </div>
                 <div>
-                  <Label>Unit</Label>
-                  <select value={unit} onChange={(e) => setUnit(e.target.value)} className={fieldCls}>
-                    {units.map((u) => (
-                      <option key={u}>{u}</option>
+                  <Label required>Text after number</Label>
+                  <input
+                    list="unit-ideas"
+                    value={unit}
+                    onChange={(e) => setUnit(e.target.value)}
+                    placeholder="e.g. Saturdays / month"
+                    className={cn(fieldCls, tried && errors.limit && !unit.trim() && "border-danger")}
+                  />
+                  <datalist id="unit-ideas">
+                    {unitIdeas.map((u) => (
+                      <option key={u} value={u} />
                     ))}
-                  </select>
+                  </datalist>
                 </div>
                 <div>
-                  <Label required>Default</Label>
+                  <Label required>Starting number</Label>
                   <input
                     inputMode="numeric"
                     value={def}
@@ -166,15 +183,81 @@ export function AddPrivilegeModal({
                   />
                 </div>
               </div>
+              <p className="text-[11px] text-muted-foreground">
+                Text after number: type your own or pick one. Starting number = what the form shows first; the team leader can change it.
+              </p>
               <label className="flex items-center gap-2 text-xs text-muted-foreground">
                 <input type="checkbox" checked={cap} onChange={(e) => setCap(e.target.checked)} className="size-4 accent-primary" />
-                HR Admin can set a max for each team leader
+                HR Admin can set a max for each team leader (e.g. Amit can give at most 2)
               </label>
-              <p className="text-[11px] text-muted-foreground">
-                Reads as: “{limitLabel.trim() || "Up to"} {def || 0} {unit}”
-              </p>
             </div>
           )}
+        </div>
+
+        <div className="rounded-lg border border-border p-3">
+          <p className="text-sm text-foreground">Which days</p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">Days ticked first in the request form (the team leader can change them).</p>
+          <div className="mt-2 flex flex-wrap gap-1">
+            {weekDays.map((d) => {
+              const sel = days.includes(d)
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setDays((x) => (sel ? x.filter((y) => y !== d) : [...x, d]))}
+                  className={cn("h-7 w-10 rounded-md text-xs", sel ? "bg-primary/10 text-primary" : "bg-muted/60 text-muted-foreground")}
+                >
+                  {d}
+                </button>
+              )
+            })}
+          </div>
+          <label className="mt-3 flex items-center gap-2 text-sm text-foreground">
+            <input type="checkbox" checked={useWeeks} onChange={(e) => setUseWeeks(e.target.checked)} className="size-4 accent-primary" />
+            Also pick which weeks of the month
+          </label>
+          <p className="mt-0.5 pl-6 text-[11px] text-muted-foreground">For fixed weeks, e.g. only the 2nd and 4th Saturday.</p>
+          {useWeeks && (
+            <div className="mt-2 flex flex-wrap gap-1 pl-6">
+              {weekNames.map((w, n) => {
+                const wk = n + 1
+                const sel = weeks.includes(wk)
+                return (
+                  <button
+                    key={w}
+                    type="button"
+                    onClick={() => setWeeks((x) => (sel ? x.filter((y) => y !== wk) : [...x, wk]))}
+                    className={cn("h-7 w-10 rounded-md text-xs", sel ? "bg-primary/10 text-primary" : "bg-muted/60 text-muted-foreground")}
+                  >
+                    {w}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          {tried && errors.days && <p className="mt-2 text-[11px] text-danger">Pick at least one day{useWeeks && " and one week"}.</p>}
+        </div>
+
+        {/* preview of how the team leader sees it */}
+        <div className="rounded-lg bg-muted/50 p-3">
+          <p className="mb-2 text-[11px] uppercase tracking-wide text-muted-foreground">Team leader will see</p>
+          <p className="text-sm text-foreground">{name.trim() || "Privilege name"}</p>
+          <p className="text-xs text-muted-foreground">{description.trim() || "What it allows"}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+            {hasLimit && (
+              <span className="flex items-center gap-1.5">
+                {limitLabel.trim() || "…"}
+                <span className="rounded-md border border-input bg-background px-2 py-0.5 text-foreground">{def || 0}</span>
+                {unit.trim() || "…"}
+              </span>
+            )}
+            <span>Days: {days.length === weekDays.length ? "all working days" : weekDays.filter((d) => days.includes(d)).join(", ") || "none"}</span>
+            {useWeeks && (
+              <span>
+                Weeks: {[...weeks].sort().map((w) => weekNames[w - 1]).join(", ") || "none"}
+              </span>
+            )}
+          </div>
         </div>
 
         <label className="flex items-center gap-2 text-sm text-foreground">
