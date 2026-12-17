@@ -68,6 +68,7 @@ export const stepTone: Record<StepState, string> = {
   approved: "text-success",
   rejected: "text-danger",
   sent_back: "text-violet-700",
+  skipped: "text-muted-foreground",
 }
 
 export const stepLabel: Record<StepState, string> = {
@@ -76,6 +77,7 @@ export const stepLabel: Record<StepState, string> = {
   approved: "Approved",
   rejected: "Rejected",
   sent_back: "Sent back",
+  skipped: "Not needed",
 }
 
 export function Tag({ children, muted, className }: { children: React.ReactNode; muted?: boolean; className?: string }) {

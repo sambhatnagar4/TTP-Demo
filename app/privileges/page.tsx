@@ -12,6 +12,8 @@ import {
   fmtDate,
   grantedItems,
   initialRequesters,
+  firstSteps,
+  nextApprover,
   initialRequesterLog,
   initialRequests,
   isActive,
@@ -134,16 +136,13 @@ export default function PrivilegesPage() {
                 ...r,
                 ...d,
                 status: "Pending",
-                steps: [
-                  { role: "HR Admin", state: "pending" },
-                  { role: "Management", state: "waiting" },
-                ],
+                steps: firstSteps(r.requestedBy),
                 history: [...r.history, { on: nowStamp(), by: me.name, text: "Changed and sent again" }],
               }
             : r,
         ),
       )
-      flash(`${editing.id} sent again to HR Admin`)
+      flash(`${editing.id} sent again to ${nextApprover(editing.requestedBy)}`)
     } else {
       const id = `SP-${Math.max(...requests.map((r) => Number(r.id.slice(3)))) + 1}`
       const req: PrivilegeRequest = {
@@ -152,14 +151,17 @@ export default function PrivilegesPage() {
         requestedBy: meId,
         requestedOn: fmtDate(TODAY),
         status: "Pending",
-        steps: [
-          { role: "HR Admin", state: "pending" },
-          { role: "Management", state: "waiting" },
+        steps: firstSteps(meId),
+        history: [
+          {
+            on: nowStamp(),
+            by: me.name,
+            text: nextApprover(meId) === "Management" ? "Raised the request (HR step not needed, sent to Management)" : "Raised the request",
+          },
         ],
-        history: [{ on: nowStamp(), by: me.name, text: "Raised the request" }],
       }
       setRequests((all) => [req, ...all])
-      flash(`${id} raised · waiting for HR Admin`)
+      flash(`${id} raised · waiting for ${nextApprover(meId)}`)
     }
     setNewOpen(false)
     setEditing(null)
@@ -347,7 +349,7 @@ export default function PrivilegesPage() {
           {/* how it works */}
           <div className="flex flex-wrap items-center gap-2 rounded-xl bg-card px-4 py-2.5 text-xs text-muted-foreground">
             <span className="text-foreground">How it works:</span>
-            {["Team leader requests for an employee", "HR Admin checks", "Management approves", "Privilege active, rules change for him", "Ends on the end date or when revoked"].map((s, i, a) => (
+            {["Team leader requests for an employee", "HR Admin checks (skipped if HR raised it)", "Management approves", "Privilege active, rules change for him", "Ends on the end date or when revoked"].map((s, i, a) => (
               <span key={s} className="flex items-center gap-2">
                 {s}
                 {i < a.length - 1 && <ArrowRight className="size-3" />}

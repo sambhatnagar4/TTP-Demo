@@ -355,8 +355,15 @@ export function NewRequestModal({
 
           <p className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
             <Route className="size-3.5 shrink-0" />
-            Approval route: <span className="text-foreground">You</span> → <span className="text-foreground">HR Admin</span> →{" "}
-            <span className="text-foreground">Management</span> → active. You and the employee are told at each step.
+            Approval route: <span className="text-foreground">You</span> →{" "}
+            {myself.designation !== "HR Admin" && (
+              <>
+                <span className="text-foreground">HR Admin</span> →{" "}
+              </>
+            )}
+            <span className="text-foreground">Management</span> → active.
+            {myself.designation === "HR Admin" && " (HR step skipped: you can’t approve your own request.)"} You and the employee are told at
+            each step.
           </p>
         </div>
       )}

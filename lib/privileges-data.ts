@@ -237,7 +237,7 @@ export type RequestItem = {
   decision?: "approved" | "rejected"
 }
 
-export type StepState = "waiting" | "pending" | "approved" | "rejected" | "sent_back"
+export type StepState = "waiting" | "pending" | "approved" | "rejected" | "sent_back" | "skipped"
 
 export type ApprovalStep = {
   role: "HR Admin" | "Management"
@@ -267,6 +267,24 @@ export type PrivilegeRequest = {
 const allDays = [...weekDays]
 
 export const initialRequests: PrivilegeRequest[] = [
+  {
+    id: "SP-1032",
+    employeeId: "CT1560",
+    items: [
+      { typeId: "punch_anywhere", days: allDays },
+      { typeId: "late_departure", days: ["Fri", "Sat"] },
+    ],
+    validity: { permanent: false, from: "2026-12-20", to: "2027-02-28" },
+    reason: "Covers brand events and shoots outside the office on Friday and Saturday evenings.",
+    requestedBy: "CT1002",
+    requestedOn: "17 Dec 2026",
+    status: "Pending",
+    steps: [
+      { role: "HR Admin", state: "skipped", remark: "Raised by HR Admin, not needed" },
+      { role: "Management", state: "pending" },
+    ],
+    history: [{ on: "17 Dec 2026 10:05 AM", by: "Neha Kapoor", text: "Raised the request (HR step not needed, sent to Management)" }],
+  },
   {
     id: "SP-1031",
     employeeId: "CT1501",
@@ -409,6 +427,23 @@ export const initialRequests: PrivilegeRequest[] = [
 ]
 
 /* ---------- helpers ---------- */
+
+/** Approval steps for a new request. Nobody approves their own request:
+    if HR Admin raised it, the HR step is skipped and it goes straight to Management. */
+export const firstSteps = (requestedBy: string): ApprovalStep[] =>
+  employeeById(requestedBy).designation === "HR Admin"
+    ? [
+        { role: "HR Admin", state: "skipped", remark: "Raised by HR Admin, not needed" },
+        { role: "Management", state: "pending" },
+      ]
+    : [
+        { role: "HR Admin", state: "pending" },
+        { role: "Management", state: "waiting" },
+      ]
+
+/** who the request is waiting on next */
+export const nextApprover = (requestedBy: string) =>
+  employeeById(requestedBy).designation === "HR Admin" ? "Management" : "HR Admin"
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 

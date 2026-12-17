@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Check, CircleDot, Clock, CornerUpLeft, X } from "lucide-react"
+import { Check, CircleDot, Clock, CornerUpLeft, Minus, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
   daysText,
@@ -49,7 +49,8 @@ export function RequestDetailModal({
   const emp = employeeById(r.employeeId)
   const by = employeeById(r.requestedBy)
   const current = r.status === "Pending" ? r.steps.find((s) => s.state === "pending") : undefined
-  const canAct = !!current && stepRole[current.role] === role
+  // nobody approves a request they raised themselves
+  const canAct = !!current && stepRole[current.role] === role && r.requestedBy !== meId
   const canResubmit = r.status === "Sent Back" && r.requestedBy === meId
 
   const act = (d: Decision) => {
@@ -210,6 +211,8 @@ export function RequestDetailModal({
                       <X className="size-4" />
                     ) : s.state === "sent_back" ? (
                       <CornerUpLeft className="size-4" />
+                    ) : s.state === "skipped" ? (
+                      <Minus className="size-4" />
                     ) : s.state === "pending" ? (
                       <CircleDot className="size-4" />
                     ) : (
