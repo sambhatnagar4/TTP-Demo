@@ -670,9 +670,11 @@ export default function PrivilegesPage() {
                 <p className="text-xs text-muted-foreground">
                   All privileges that can be asked for.{" "}
                   The switch is <span className="text-foreground">company-wide</span>: off = nobody can request it, whatever their own list says.{" "}
-                  {role === "hrAdmin"
-                    ? "To change it for one team leader only, use Who Can Request → Edit."
-                    : "Only HR Admin can switch them on or off."}
+                  {role === "management"
+                    ? "Only Management can switch these. To change it for one team leader only, HR Admin uses Who Can Request → Edit."
+                    : role === "hrAdmin"
+                      ? "Only Management can switch these on or off. To change it for one team leader only, use Who Can Request → Edit."
+                      : "Only Management can switch these on or off."}
                 </p>
                 {categories.map((cat) => (
                   <div key={cat}>
@@ -691,7 +693,8 @@ export default function PrivilegesPage() {
                                   type="button"
                                   role="switch"
                                   aria-checked={on}
-                                  disabled={role !== "hrAdmin"}
+                                  disabled={role !== "management"}
+                                  title={role !== "management" ? "Only Management can change this" : undefined}
                                   onClick={() => {
                                     setEnabled((e) => ({ ...e, [t.id]: !on }))
                                     logChange(`${t.name}: switched ${on ? "off" : "on"} company-wide`)

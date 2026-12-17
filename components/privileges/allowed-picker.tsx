@@ -106,7 +106,7 @@ export function AllowedPicker({
       ))}
 
       <p className="text-[11px] text-muted-foreground">
-        A privilege switched off company-wide (Privilege List tab) can’t be requested by anyone until it is switched on again. Changes here
+        A privilege switched off company-wide by Management (Privilege List tab) can’t be requested by anyone until it is switched on again. Changes here
         affect only new requests, not privileges already active.
       </p>
     </div>
