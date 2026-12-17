@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { ChevronRight, Eye, Plus, Search, Trash2, UserPlus, ArrowRight, Ban, SlidersHorizontal } from "lucide-react"
 import { Sidebar } from "@/components/ats/sidebar"
 import { TopBar } from "@/components/ats/top-bar"
@@ -79,6 +79,15 @@ export default function PrivilegesPage() {
   const logChange = (text: string) => setLog((l) => [{ on: nowStamp(), by: me.name, text }, ...l])
   const pName = (id: string) => privilegeById(id)?.name ?? id
   const [toast, setToast] = useState("")
+
+  // opened from "My Approvals" on another page: show HR Admin's waiting list
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("approvals")) {
+      setRole("hrAdmin")
+      setTab("requests")
+      setFilter("mine")
+    }
+  }, [])
 
   const flash = (m: string) => {
     setToast(m)
@@ -289,7 +298,15 @@ export default function PrivilegesPage() {
     <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar />
+        <TopBar
+          approvals={{
+            count: visible.filter(waitingForMe).length,
+            onClick: () => {
+              setTab("requests")
+              setFilter(isApprover ? "mine" : "Pending")
+            },
+          }}
+        />
 
         {/* sub-header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-5 py-2.5">

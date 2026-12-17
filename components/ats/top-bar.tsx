@@ -1,8 +1,31 @@
 "use client"
 
+import Link from "next/link"
 import { CheckSquare, ListTodo, Building2, Settings, Bell, ChevronDown } from "lucide-react"
+import { initialRequests } from "@/lib/privileges-data"
 
-export function TopBar() {
+/** on other pages: privilege requests waiting for HR Admin (the logged-in demo user) */
+const defaultApprovals = initialRequests.filter(
+  (r) => r.status === "Pending" && r.steps.some((s) => s.role === "HR Admin" && s.state === "pending"),
+).length
+
+const approvalsCls =
+  "flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-normal text-foreground hover:bg-muted"
+
+/** `approvals` is passed by the Privileges page so the count follows the demo role */
+export function TopBar({ approvals }: { approvals?: { count: number; onClick: () => void } }) {
+  const count = approvals ? approvals.count : defaultApprovals
+  const inner = (
+    <>
+      <CheckSquare className="size-4 text-primary" />
+      My Approvals
+      {count > 0 && (
+        <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground">
+          {count}
+        </span>
+      )}
+    </>
+  )
   return (
     <header className="flex h-16 items-center justify-between gap-4 border-b border-border bg-card px-5">
       <p className="text-lg font-medium text-foreground">
@@ -10,13 +33,15 @@ export function TopBar() {
       </p>
 
       <div className="flex items-center gap-2.5">
-        <button className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-normal text-foreground hover:bg-muted">
-          <CheckSquare className="size-4 text-primary" />
-          My Approvals
-          <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground">
-            12
-          </span>
-        </button>
+        {approvals ? (
+          <button onClick={approvals.onClick} title="Privilege requests waiting for you" className={approvalsCls}>
+            {inner}
+          </button>
+        ) : (
+          <Link href="/privileges/?approvals=1" title="Privilege requests waiting for you" className={approvalsCls}>
+            {inner}
+          </Link>
+        )}
         <button className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-normal text-foreground hover:bg-muted">
           <ListTodo className="size-4 text-primary" />
           To Do
