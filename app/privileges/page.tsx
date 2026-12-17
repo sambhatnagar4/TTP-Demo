@@ -26,12 +26,14 @@ import {
   type HistoryEntry,
   type PrivilegeCategory,
   type PrivilegeRequest,
+  type PrivilegeType,
   type RequestScope,
   type Requester,
   type Role,
 } from "@/lib/privileges-data"
 import { Avatar, Label, Modal, StatusChip, Tag, btn, fieldCls } from "@/components/privileges/ui"
 import { AllowedPicker } from "@/components/privileges/allowed-picker"
+import { AddPrivilegeModal } from "@/components/privileges/add-privilege-modal"
 import { NewRequestModal, type NewRequestDraft } from "@/components/privileges/new-request-modal"
 import { RequestDetailModal, type Decision } from "@/components/privileges/request-detail-modal"
 
@@ -76,6 +78,9 @@ export default function PrivilegesPage() {
   const [log, setLog] = useState<HistoryEntry[]>(initialRequesterLog)
   const [editReqId, setEditReqId] = useState<string | null>(null)
   const [editAllowed, setEditAllowed] = useState<AllowedPrivilege[]>([])
+  const [addPrivOpen, setAddPrivOpen] = useState(false)
+  /** privileges Management added in this session: id -> who / when */
+  const [addedTypes, setAddedTypes] = useState<Record<string, string>>({})
   const logChange = (text: string) => setLog((l) => [{ on: nowStamp(), by: me.name, text }, ...l])
   const pName = (id: string) => privilegeById(id)?.name ?? id
   const [toast, setToast] = useState("")
@@ -253,6 +258,16 @@ export default function PrivilegesPage() {
     setAddEmp("")
     setAddScope("Own team")
     setAddAllowed([])
+  }
+
+  const addPrivilege = (t: PrivilegeType) => {
+    // demo only: the shared list lives in memory, so every tab and form sees the new privilege
+    if (!privilegeTypes.some((x) => x.id === t.id)) privilegeTypes.push(t)
+    setEnabled((e) => ({ ...e, [t.id]: t.enabled }))
+    setAddedTypes((a) => ({ ...a, [t.id]: `${me.name} · ${fmtDate(TODAY)}` }))
+    logChange(`New privilege added: ${t.name} (${t.category})${t.enabled ? "" : ", switched off"}`)
+    flash(`${t.name} added · HR Admin can now give it to team leaders`)
+    setAddPrivOpen(false)
   }
 
   const saveAllowed = () => {
@@ -684,7 +699,8 @@ export default function PrivilegesPage() {
             {/* ---------- Privilege list ---------- */}
             {currentTab === "types" && (
               <div className="space-y-5 p-4">
-                <p className="text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-start gap-3">
+                <p className="max-w-3xl flex-1 text-xs text-muted-foreground">
                   All privileges that can be asked for.{" "}
                   The switch is <span className="text-foreground">company-wide</span>: off = nobody can request it, whatever their own list says.{" "}
                   {role === "management"
@@ -693,6 +709,12 @@ export default function PrivilegesPage() {
                       ? "Only Management can switch these on or off. To change it for one team leader only, use Who Can Request → Edit."
                       : "Only Management can switch these on or off."}
                 </p>
+                {role === "management" && (
+                  <button onClick={() => setAddPrivOpen(true)} className={cn(btn.primary, "ml-auto flex items-center gap-1.5")}>
+                    <Plus className="size-4" /> Add privilege
+                  </button>
+                )}
+                </div>
                 {categories.map((cat) => (
                   <div key={cat}>
                     <p className="mb-2 text-[11px] uppercase tracking-wide text-muted-foreground">{cat}</p>
@@ -705,7 +727,12 @@ export default function PrivilegesPage() {
                           return (
                             <div key={t.id} className={cn("rounded-lg border border-border p-3.5", !on && "opacity-60")}>
                               <div className="flex items-start justify-between gap-3">
-                                <p className="text-sm text-foreground">{t.name}</p>
+                                <p className="text-sm text-foreground">
+                                  {t.name}
+                                  {addedTypes[t.id] && (
+                                    <span className="ml-1.5 rounded bg-primary px-1 py-px align-middle text-[9px] tracking-wide text-primary-foreground">NEW</span>
+                                  )}
+                                </p>
                                 <button
                                   type="button"
                                   role="switch"
@@ -742,6 +769,7 @@ export default function PrivilegesPage() {
                                   {requesters.filter((q) => q.allowed.some((a) => a.typeId === t.id)).length} can request it
                                 </span>
                               </div>
+                              {addedTypes[t.id] && <p className="mt-2 text-[11px] text-muted-foreground">Added by {addedTypes[t.id]}</p>}
                             </div>
                           )
                         })}
@@ -885,6 +913,8 @@ export default function PrivilegesPage() {
       >
         <AllowedPicker value={editAllowed} onChange={setEditAllowed} enabled={enabled} readOnly={role !== "hrAdmin"} />
       </Modal>
+
+      <AddPrivilegeModal open={addPrivOpen} onClose={() => setAddPrivOpen(false)} onAdd={addPrivilege} />
 
       {toast && (
         <div className="fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rounded-lg bg-foreground px-4 py-2 text-sm text-background shadow-lg">{toast}</div>
