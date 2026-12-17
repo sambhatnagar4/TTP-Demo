@@ -87,10 +87,13 @@ export default function PrivilegesPage() {
 
   // opened from "My Approvals" on another page: show HR Admin's waiting list
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("approvals")) {
+    const q = new URLSearchParams(window.location.search)
+    if (q.has("approvals")) {
       setRole("hrAdmin")
       setTab("requests")
       setFilter("mine")
+      const id = q.get("open")
+      if (id) setViewId(id)
     }
   }, [])
 
@@ -315,8 +318,9 @@ export default function PrivilegesPage() {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
           approvals={{
-            count: visible.filter(waitingForMe).length,
-            onClick: () => {
+            items: visible.filter(waitingForMe),
+            onOpen: (id) => setViewId(id),
+            onViewAll: () => {
               setTab("requests")
               setFilter(isApprover ? "mine" : "Pending")
             },
