@@ -46,6 +46,9 @@ export function NewRequestModal({
 }) {
   const me = requesters.find((r) => r.employeeId === meId)
   const myself = employeeById(meId)
+  /** what HR allows this requester, minus anything switched off company-wide */
+  const allowedFor = (id: string) => (enabled[id] ? me?.allowed.find((a) => a.typeId === id) : undefined)
+  const offCount = me ? me.allowed.filter((a) => !enabled[a.typeId]).length : 0
 
   const allowed = useMemo(() => {
     if (!me) return []
@@ -71,7 +74,7 @@ export function NewRequestModal({
     setTried(false)
     if (editing) {
       setEmployeeId(editing.employeeId)
-      setItems(editing.items.map((i) => ({ ...i, decision: undefined })))
+      setItems(editing.items.filter((i) => allowedFor(i.typeId)).map((i) => ({ ...i, decision: undefined })))
       setPermanent(editing.validity.permanent)
       if (!editing.validity.permanent) {
         setFrom(editing.validity.from)
@@ -93,7 +96,14 @@ export function NewRequestModal({
     setItems((cur) =>
       cur.some((i) => i.typeId === typeId)
         ? cur.filter((i) => i.typeId !== typeId)
-        : [...cur, { typeId, limit: t.limit?.default, days: [...weekDays] }],
+        : [
+            ...cur,
+            {
+              typeId,
+              limit: t.limit ? Math.min(t.limit.default, allowedFor(typeId)?.maxLimit ?? Infinity) : undefined,
+              days: [...weekDays],
+            },
+          ],
     )
   }
   const patch = (typeId: string, p: Partial<RequestItem>) =>
@@ -104,6 +114,10 @@ export function NewRequestModal({
   const errors = {
     employee: !employeeId,
     items: items.length === 0 || items.some((i) => i.days.length === 0),
+    caps: items.some((i) => {
+      const max = allowedFor(i.typeId)?.maxLimit
+      return max !== undefined && (i.limit ?? 0) > max
+    }),
     dates: !permanent && (!from || !to || to < from),
     reason: reason.trim().length < 10,
   }
@@ -195,13 +209,16 @@ export function NewRequestModal({
             {tried && errors.items && (
               <p className="mb-2 text-xs text-danger">Pick at least one privilege, each with at least one day.</p>
             )}
+            {tried && errors.caps && <p className="mb-2 text-xs text-danger">A limit is above the max HR allows you.</p>}
             <div className="space-y-4">
-              {categories.map((cat) => (
+              {categories
+                .filter((cat) => privilegeTypes.some((t) => t.category === cat && allowedFor(t.id)))
+                .map((cat) => (
                 <div key={cat}>
                   <p className="mb-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">{cat}</p>
                   <div className="divide-y divide-border rounded-lg border border-border">
                     {privilegeTypes
-                      .filter((t) => t.category === cat && enabled[t.id])
+                      .filter((t) => t.category === cat && allowedFor(t.id))
                       .map((t) => {
                         const item = items.find((i) => i.typeId === t.id)
                         return (
@@ -235,6 +252,15 @@ export function NewRequestModal({
                                       className={cn(fieldCls, "h-8 w-16 px-2 text-center")}
                                     />
                                     {t.limit.unit}
+                                    {allowedFor(t.id)?.maxLimit !== undefined && (
+                                      <span
+                                        className={cn(
+                                          (item.limit ?? 0) > allowedFor(t.id)!.maxLimit! ? "text-danger" : "text-muted-foreground/80",
+                                        )}
+                                      >
+                                        (your max {allowedFor(t.id)!.maxLimit})
+                                      </span>
+                                    )}
                                   </label>
                                 )}
                                 <div className="flex items-center gap-1">
@@ -269,6 +295,11 @@ export function NewRequestModal({
               ))}
             </div>
           </section>
+
+          <p className="-mt-2 text-[11px] text-muted-foreground">
+            You can request {me.allowed.length - offCount} of {privilegeTypes.length} privileges
+            {offCount > 0 && ` (${offCount} more switched off company-wide)`}. Need another one? Ask HR Admin.
+          </p>
 
           {/* 3. validity */}
           <section>

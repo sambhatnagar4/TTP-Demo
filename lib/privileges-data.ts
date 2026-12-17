@@ -13,7 +13,8 @@ export type PrivilegeType = {
   /** what the system does differently once this privilege is active */
   effect: string
   /** optional limit the requester sets, e.g. "late by up to 60 minutes" */
-  limit?: { label: string; unit: string; default: number }
+  limit?: { label: string; unit: string; default: number; /** HR can set a max for each requester */ cap?: boolean }
+  /** company-wide switch: off = nobody can request it */
   enabled: boolean
 }
 
@@ -24,7 +25,7 @@ export const privilegeTypes: PrivilegeType[] = [
     category: "Timing",
     description: "Can come late every day.",
     effect: "No late mark, no late deduction, and no late reminders (SMS, WhatsApp, email or app).",
-    limit: { label: "Late by up to", unit: "min", default: 60 },
+    limit: { label: "Late by up to", unit: "min", default: 60, cap: true },
     enabled: true,
   },
   {
@@ -50,7 +51,7 @@ export const privilegeTypes: PrivilegeType[] = [
     category: "Timing",
     description: "Can leave before the shift ends.",
     effect: "No early-going mark or deduction.",
-    limit: { label: "Early by up to", unit: "min", default: 60 },
+    limit: { label: "Early by up to", unit: "min", default: 60, cap: true },
     enabled: true,
   },
   {
@@ -59,7 +60,7 @@ export const privilegeTypes: PrivilegeType[] = [
     category: "Timing",
     description: "Can take a longer break than the normal break time.",
     effect: "Break time above the normal limit is not flagged or deducted.",
-    limit: { label: "Break up to", unit: "min", default: 60 },
+    limit: { label: "Break up to", unit: "min", default: 60, cap: true },
     enabled: true,
   },
   {
@@ -68,7 +69,7 @@ export const privilegeTypes: PrivilegeType[] = [
     category: "Punch & Location",
     description: "Can go out of the office during the day without punching out.",
     effect: "Time outside the office is not counted as a break; no missing-punch alert.",
-    limit: { label: "Out for up to", unit: "min / day", default: 120 },
+    limit: { label: "Out for up to", unit: "min / day", default: 120, cap: true },
     enabled: true,
   },
   {
@@ -101,7 +102,7 @@ export const privilegeTypes: PrivilegeType[] = [
     category: "Leave & Work",
     description: "Can work from home without raising a WFH request each time.",
     effect: "WFH days are marked present without a separate request.",
-    limit: { label: "Up to", unit: "days / month", default: 4 },
+    limit: { label: "Up to", unit: "days / month", default: 4, cap: true },
     enabled: true,
   },
   {
@@ -176,12 +177,54 @@ export const roles: { id: Role; label: string; person: string }[] = [
 
 export type RequestScope = "Own team" | "Own department" | "Anyone"
 
-export type Requester = { employeeId: string; scope: RequestScope; addedBy: string; addedOn: string }
+/** one privilege a requester may ask for, with an optional max limit set by HR */
+export type AllowedPrivilege = { typeId: string; maxLimit?: number }
+
+export type Requester = {
+  employeeId: string
+  scope: RequestScope
+  /** set by HR Admin for each requester */
+  allowed: AllowedPrivilege[]
+  addedBy: string
+  addedOn: string
+}
 
 export const initialRequesters: Requester[] = [
-  { employeeId: "CT1021", scope: "Own team", addedBy: "Neha Kapoor", addedOn: "02 Dec 2026" },
-  { employeeId: "CT1150", scope: "Own team", addedBy: "Neha Kapoor", addedOn: "02 Dec 2026" },
-  { employeeId: "CT1002", scope: "Anyone", addedBy: "Rajesh Mathur", addedOn: "01 Dec 2026" },
+  {
+    employeeId: "CT1021",
+    scope: "Own team",
+    allowed: [
+      { typeId: "late_arrival", maxLimit: 90 },
+      { typeId: "late_departure" },
+      { typeId: "flexi_hours" },
+      { typeId: "early_leave", maxLimit: 45 },
+      { typeId: "out_no_punch", maxLimit: 120 },
+      { typeId: "no_reminders" },
+    ],
+    addedBy: "Neha Kapoor",
+    addedOn: "02 Dec 2026",
+  },
+  {
+    employeeId: "CT1150",
+    scope: "Own team",
+    allowed: [{ typeId: "wfh", maxLimit: 6 }, { typeId: "punch_anywhere" }, { typeId: "short_notice_leave" }, { typeId: "comp_off" }],
+    addedBy: "Neha Kapoor",
+    addedOn: "02 Dec 2026",
+  },
+  {
+    employeeId: "CT1002",
+    scope: "Anyone",
+    allowed: privilegeTypes.map((t) => ({ typeId: t.id })),
+    addedBy: "Rajesh Mathur",
+    addedOn: "01 Dec 2026",
+  },
+]
+
+/** log of HR changes to who can request what */
+export const initialRequesterLog: HistoryEntry[] = [
+  { on: "10 Dec 2026 12:15 PM", by: "Neha Kapoor", text: "Kavya Rathore: removed Late arrival allowed" },
+  { on: "02 Dec 2026 10:30 AM", by: "Neha Kapoor", text: "Added Amit Verma (Own team) with 6 privileges" },
+  { on: "02 Dec 2026 10:28 AM", by: "Neha Kapoor", text: "Added Kavya Rathore (Own team) with 5 privileges" },
 ]
 
 /* ---------- requests ---------- */

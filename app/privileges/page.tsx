@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { ChevronRight, Eye, Plus, Search, Trash2, UserPlus, ArrowRight, Ban } from "lucide-react"
+import { ChevronRight, Eye, Plus, Search, Trash2, UserPlus, ArrowRight, Ban, SlidersHorizontal } from "lucide-react"
 import { Sidebar } from "@/components/ats/sidebar"
 import { TopBar } from "@/components/ats/top-bar"
 import { cn } from "@/lib/utils"
@@ -12,6 +12,7 @@ import {
   fmtDate,
   grantedItems,
   initialRequesters,
+  initialRequesterLog,
   initialRequests,
   isActive,
   nowStamp,
@@ -19,6 +20,8 @@ import {
   privilegeTypes,
   roles,
   validityText,
+  type AllowedPrivilege,
+  type HistoryEntry,
   type PrivilegeCategory,
   type PrivilegeRequest,
   type RequestScope,
@@ -26,6 +29,7 @@ import {
   type Role,
 } from "@/lib/privileges-data"
 import { Avatar, Label, Modal, StatusChip, Tag, btn, fieldCls } from "@/components/privileges/ui"
+import { AllowedPicker } from "@/components/privileges/allowed-picker"
 import { NewRequestModal, type NewRequestDraft } from "@/components/privileges/new-request-modal"
 import { RequestDetailModal, type Decision } from "@/components/privileges/request-detail-modal"
 
@@ -66,6 +70,12 @@ export default function PrivilegesPage() {
   const [addOpen, setAddOpen] = useState(false)
   const [addEmp, setAddEmp] = useState("")
   const [addScope, setAddScope] = useState<RequestScope>("Own team")
+  const [addAllowed, setAddAllowed] = useState<AllowedPrivilege[]>([])
+  const [log, setLog] = useState<HistoryEntry[]>(initialRequesterLog)
+  const [editReqId, setEditReqId] = useState<string | null>(null)
+  const [editAllowed, setEditAllowed] = useState<AllowedPrivilege[]>([])
+  const logChange = (text: string) => setLog((l) => [{ on: nowStamp(), by: me.name, text }, ...l])
+  const pName = (id: string) => privilegeById(id)?.name ?? id
   const [toast, setToast] = useState("")
 
   const flash = (m: string) => {
@@ -224,12 +234,33 @@ export default function PrivilegesPage() {
   }
 
   const addRequester = () => {
-    if (!addEmp) return
-    setRequesters((rs) => [...rs, { employeeId: addEmp, scope: addScope, addedBy: me.name, addedOn: fmtDate(TODAY) }])
+    if (!addEmp || addAllowed.length === 0) return
+    setRequesters((rs) => [...rs, { employeeId: addEmp, scope: addScope, allowed: addAllowed, addedBy: me.name, addedOn: fmtDate(TODAY) }])
+    logChange(`Added ${employeeById(addEmp).name} (${addScope}) with ${addAllowed.length} privileges`)
     flash(`${employeeById(addEmp).name} can now raise requests`)
     setAddOpen(false)
     setAddEmp("")
     setAddScope("Own team")
+    setAddAllowed([])
+  }
+
+  const saveAllowed = () => {
+    const q = requesters.find((r) => r.employeeId === editReqId)
+    if (!q) return
+    const before = new Map(q.allowed.map((a) => [a.typeId, a.maxLimit]))
+    const after = new Map(editAllowed.map((a) => [a.typeId, a.maxLimit]))
+    const added = [...after.keys()].filter((k) => !before.has(k)).map(pName)
+    const removed = [...before.keys()].filter((k) => !after.has(k)).map(pName)
+    const maxChanged = [...after.keys()].filter((k) => before.has(k) && before.get(k) !== after.get(k))
+    const parts = [
+      added.length && `added ${added.join(", ")}`,
+      removed.length && `removed ${removed.join(", ")}`,
+      ...maxChanged.map((k) => `${pName(k)} max ${after.get(k) ?? "none"}${after.get(k) ? " " + privilegeById(k)?.limit?.unit : ""}`),
+    ].filter(Boolean)
+    setRequesters((rs) => rs.map((r) => (r.employeeId === editReqId ? { ...r, allowed: editAllowed } : r)))
+    if (parts.length) logChange(`${employeeById(q.employeeId).name}: ${parts.join("; ")}`)
+    flash(parts.length ? `${employeeById(q.employeeId).name}'s privileges updated` : "No changes")
+    setEditReqId(null)
   }
 
   const tabs: { id: Tab; label: string; count?: number; show: boolean }[] = [
@@ -519,12 +550,13 @@ export default function PrivilegesPage() {
                   )}
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[760px]">
+                  <table className="w-full min-w-[980px]">
                     <thead className="bg-[#f0f3f8]">
                       <tr>
                         <th className={th}>Employee</th>
                         <th className={th}>Department</th>
                         <th className={th}>Can Request For</th>
+                        <th className={th}>Allowed Privileges</th>
                         <th className={th}>Added By</th>
                         <th className={th}>Added On</th>
                         {role === "hrAdmin" && <th className={th}>Action</th>}
@@ -549,9 +581,11 @@ export default function PrivilegesPage() {
                               {role === "hrAdmin" ? (
                                 <select
                                   value={q.scope}
-                                  onChange={(e) =>
-                                    setRequesters((rs) => rs.map((x) => (x.employeeId === q.employeeId ? { ...x, scope: e.target.value as RequestScope } : x)))
-                                  }
+                                  onChange={(e) => {
+                                    const scope = e.target.value as RequestScope
+                                    setRequesters((rs) => rs.map((x) => (x.employeeId === q.employeeId ? { ...x, scope } : x)))
+                                    logChange(`${emp.name}: can request for changed to ${scope}`)
+                                  }}
                                   className={cn(fieldCls, "h-8 w-40")}
                                 >
                                   {scopes.map((s) => (
@@ -562,6 +596,31 @@ export default function PrivilegesPage() {
                                 <span className="text-foreground">{q.scope}</span>
                               )}
                             </td>
+                            <td className={td}>
+                              <div className="flex items-center gap-2">
+                                <span className="whitespace-nowrap text-foreground">
+                                  {q.allowed.filter((a) => enabled[a.typeId]).length} of {privilegeTypes.length}
+                                </span>
+                                <div className="hidden max-w-[260px] flex-wrap gap-1 xl:flex">
+                                  {q.allowed.slice(0, 2).map((a) => (
+                                    <Tag key={a.typeId} muted={!enabled[a.typeId]}>
+                                      {pName(a.typeId)}
+                                      {a.maxLimit !== undefined && ` · max ${a.maxLimit}`}
+                                    </Tag>
+                                  ))}
+                                  {q.allowed.length > 2 && <span className="text-xs text-muted-foreground">+{q.allowed.length - 2}</span>}
+                                </div>
+                                <button
+                                  onClick={() => {
+                                    setEditReqId(q.employeeId)
+                                    setEditAllowed(q.allowed)
+                                  }}
+                                  className="ml-auto flex items-center gap-1 whitespace-nowrap rounded-md bg-primary/5 px-2 py-1 text-xs text-primary hover:bg-primary/10"
+                                >
+                                  <SlidersHorizontal className="size-3.5" /> {role === "hrAdmin" ? "Edit" : "View"}
+                                </button>
+                              </div>
+                            </td>
                             <td className={cn(td, "text-foreground")}>{q.addedBy}</td>
                             <td className={cn(td, "text-foreground")}>{q.addedOn}</td>
                             {role === "hrAdmin" && (
@@ -570,6 +629,7 @@ export default function PrivilegesPage() {
                                   <button
                                     onClick={() => {
                                       setRequesters((rs) => rs.filter((x) => x.employeeId !== q.employeeId))
+                                      logChange(`Removed ${emp.name} from the list`)
                                       flash(`${emp.name} removed from the list`)
                                     }}
                                     className="flex items-center gap-1 rounded-md bg-danger-muted px-2 py-1 text-xs text-danger hover:bg-danger/15"
@@ -585,6 +645,20 @@ export default function PrivilegesPage() {
                     </tbody>
                   </table>
                 </div>
+                <div className="border-t border-border px-4 py-3">
+                  <p className="mb-2 text-[11px] uppercase tracking-wide text-muted-foreground">Recent changes</p>
+                  <ul className="space-y-1.5">
+                    {log.slice(0, 6).map((h, i) => (
+                      <li key={i} className="text-xs">
+                        <span className="text-foreground">{h.text}</span>
+                        <span className="text-muted-foreground">
+                          {" "}
+                          · {h.by} · {h.on}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </>
             )}
 
@@ -593,7 +667,10 @@ export default function PrivilegesPage() {
               <div className="space-y-5 p-4">
                 <p className="text-xs text-muted-foreground">
                   All privileges that can be asked for.{" "}
-                  {role === "hrAdmin" ? "Switch one off to hide it from new requests." : "Only HR Admin can switch them on or off."}
+                  The switch is <span className="text-foreground">company-wide</span>: off = nobody can request it, whatever their own list says.{" "}
+                  {role === "hrAdmin"
+                    ? "To change it for one team leader only, use Who Can Request → Edit."
+                    : "Only HR Admin can switch them on or off."}
                 </p>
                 {categories.map((cat) => (
                   <div key={cat}>
@@ -613,7 +690,11 @@ export default function PrivilegesPage() {
                                   role="switch"
                                   aria-checked={on}
                                   disabled={role !== "hrAdmin"}
-                                  onClick={() => setEnabled((e) => ({ ...e, [t.id]: !on }))}
+                                  onClick={() => {
+                                    setEnabled((e) => ({ ...e, [t.id]: !on }))
+                                    logChange(`${t.name}: switched ${on ? "off" : "on"} company-wide`)
+                                    flash(`${t.name} switched ${on ? "off" : "on"} for everyone`)
+                                  }}
                                   className={cn(
                                     "relative h-5 w-9 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed",
                                     on ? "bg-primary" : "bg-input",
@@ -634,6 +715,9 @@ export default function PrivilegesPage() {
                                 )}
                                 <span className="rounded-md bg-muted px-1.5 py-0.5 text-muted-foreground">
                                   {holders} {holders === 1 ? "employee has" : "employees have"} it
+                                </span>
+                                <span className="rounded-md bg-muted px-1.5 py-0.5 text-muted-foreground">
+                                  {requesters.filter((q) => q.allowed.some((a) => a.typeId === t.id)).length} can request it
                                 </span>
                               </div>
                             </div>
@@ -707,14 +791,14 @@ export default function PrivilegesPage() {
       <Modal
         open={addOpen}
         onClose={() => setAddOpen(false)}
-        width="max-w-md"
+        width="max-w-2xl"
         title="Add employee who can request"
         footer={
           <>
             <button onClick={() => setAddOpen(false)} className={btn.ghost}>
               Cancel
             </button>
-            <button onClick={addRequester} disabled={!addEmp} className={btn.primary}>
+            <button onClick={addRequester} disabled={!addEmp || addAllowed.length === 0} className={btn.primary}>
               Add
             </button>
           </>
@@ -743,7 +827,41 @@ export default function PrivilegesPage() {
             </select>
             <p className="mt-1 text-[11px] text-muted-foreground">Own team = people who report to him · Own department · Anyone in the company</p>
           </div>
+          <div>
+            <Label required>Privileges he can request</Label>
+            <AllowedPicker value={addAllowed} onChange={setAddAllowed} enabled={enabled} />
+          </div>
         </div>
+      </Modal>
+
+      <Modal
+        open={!!editReqId}
+        onClose={() => setEditReqId(null)}
+        width="max-w-2xl"
+        title={editReqId ? `Privileges ${employeeById(editReqId).name} can request` : ""}
+        subtitle={
+          editReqId
+            ? `${employeeById(editReqId).designation} · can request for: ${requesters.find((r) => r.employeeId === editReqId)?.scope}`
+            : undefined
+        }
+        footer={
+          role === "hrAdmin" ? (
+            <>
+              <button onClick={() => setEditReqId(null)} className={btn.ghost}>
+                Cancel
+              </button>
+              <button onClick={saveAllowed} disabled={editAllowed.length === 0} className={btn.primary}>
+                Save
+              </button>
+            </>
+          ) : (
+            <button onClick={() => setEditReqId(null)} className={btn.ghost}>
+              Close
+            </button>
+          )
+        }
+      >
+        <AllowedPicker value={editAllowed} onChange={setEditAllowed} enabled={enabled} readOnly={role !== "hrAdmin"} />
       </Modal>
 
       {toast && (
