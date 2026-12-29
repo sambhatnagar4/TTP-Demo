@@ -205,14 +205,14 @@ export function SummaryCards({
           </p>
           <Split
             parts={[
-              { n: sum((s) => s.planned), cls: "bg-violet-400", label: "Planned" },
-              { n: sum((s) => s.unplanned), cls: "bg-rose-400", label: "Unplanned" },
+              { n: sum((s) => s.planned), cls: "bg-violet-400", label: "Informed" },
+              { n: sum((s) => s.unplanned), cls: "bg-rose-400", label: "Uninformed" },
               { n: sum((s) => s.unpaid), cls: "bg-danger", label: "Unpaid" },
-              { n: sum((s) => s.half), cls: "bg-orange-300", label: "Half day" },
+              { n: sum((s) => s.half), cls: "bg-sky-300", label: "Half day" },
             ]}
           />
           <Most
-            label="Most unplanned"
+            label="Most uninformed"
             r={top(rows, (s) => s.unplanned + s.unpaid)}
             value={`${(top(rows, (s) => s.unplanned + s.unpaid)?.s.unplanned ?? 0) + (top(rows, (s) => s.unplanned + s.unpaid)?.s.unpaid ?? 0)} leaves`}
             onOpen={onOpen}

@@ -154,11 +154,6 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
                 {l.label}
               </span>
             ))}
-            {period.kind === "month" && (
-              <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                <span className="size-1.5 rounded-full bg-danger" /> Short hours
-              </span>
-            )}
           </div>
           <p className="no-print mt-1 text-[11px] text-muted-foreground">Point at a day to see punch times and breaks.</p>
         </div>
@@ -211,11 +206,11 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
           tiles={[
             ["Present", `${s.present} of ${s.workingDays}`],
             ["Attendance", `${Math.round(s.attendancePct)}%`, s.attendancePct >= 95 ? good : s.attendancePct < 85 ? bad : ""],
-            ["Planned leaves", dd(s.planned)],
-            ["Unplanned leaves", dd(s.unplanned), s.unplanned >= 2 ? bad : ""],
+            ["Informed leaves", dd(s.planned)],
+            ["Uninformed leaves", dd(s.unplanned), s.unplanned >= 2 ? bad : ""],
             ["Unpaid leaves", dd(s.unpaid), s.unpaid ? bad : ""],
             ["Half days", dd(s.half)],
-            ["Unplanned next to Sunday/holiday", dd(s.nearOff), s.nearOff >= 2 ? bad : ""],
+            ["Uninformed next to Sunday/holiday", dd(s.nearOff), s.nearOff >= 2 ? bad : ""],
             ["Paid leaves used", period.kind === "year" ? `${s.paidUsed} of ${PAID_LEAVES_PER_YEAR}` : `${usedYear} of ${PAID_LEAVES_PER_YEAR}`],
             ["Work from home", dd(s.wfh)],
           ]}
@@ -262,7 +257,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
             <table className="mt-2 w-full">
               <thead className="bg-[#f0f3f8]">
                 <tr>
-                  {["Month", "Score", "On time", "Late", "Short hrs", "Extra hrs", "Leaves", "Unplanned", "Breaks/day", "Over 60 min"].map((h) => (
+                  {["Month", "Score", "On time", "Late", "Short hrs", "Extra hrs", "Leaves", "Uninformed", "Breaks/day", "Over 60 min"].map((h) => (
                     <th key={h} className="whitespace-nowrap px-3 py-2 text-left text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                       {h}
                     </th>

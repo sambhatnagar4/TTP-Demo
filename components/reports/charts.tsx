@@ -70,33 +70,35 @@ export function PartBar({ label, value, max }: { label: string; value: number; m
 /** 10:30 style, no AM/PM, for chart axes */
 export const shortTime = (v: number) => fmtTime(v).replace(/ [AP]M$/, "")
 
-export type DayTone = { cls: string; label: string }
+export type DayTone = { cls: string; label: string; mark?: string }
 
+const LEAVE_CLS = "bg-violet-100 text-violet-700"
+const OFF_CLS = "border border-border bg-transparent text-muted-foreground/60"
+
+/** only five colours: on time, late, leave, half day, Sunday / holiday */
 export function toneOf(d: Day): DayTone {
-  if (d.kind === "future") return { cls: "bg-transparent text-muted-foreground/50", label: "Not yet" }
-  if (d.kind === "off") return { cls: "bg-muted/70 text-muted-foreground", label: "Sunday" }
-  if (d.kind === "holiday") return { cls: "bg-muted/70 text-muted-foreground", label: d.holiday ?? "Holiday" }
+  if (d.kind === "future") return { cls: "bg-transparent text-muted-foreground/30", label: "Not yet" }
+  if (d.kind === "off") return { cls: OFF_CLS, label: "Sunday" }
+  if (d.kind === "holiday") return { cls: OFF_CLS, label: d.holiday ?? "Holiday" }
   if (d.kind === "leave")
     return d.leave === "planned"
-      ? { cls: "bg-violet-100 text-violet-700", label: "Planned leave" }
+      ? { cls: LEAVE_CLS, label: "Informed leave", mark: "I" }
       : d.leave === "unplanned"
-        ? { cls: "bg-rose-200 text-rose-800", label: "Unplanned leave" }
-        : { cls: "bg-danger text-white", label: "Unpaid leave" }
-  if (d.kind === "half") return { cls: "bg-orange-100 text-orange-700", label: "Half day" }
-  if (d.lateBy && !d.lateCovered) return { cls: "bg-warning-muted text-warning-foreground ring-1 ring-inset ring-warning/40", label: `Late by ${d.lateBy} min` }
-  if (d.lateCovered) return { cls: "bg-info-muted text-info", label: `Late ${d.lateBy} min, covered by privilege` }
-  return { cls: "bg-success-muted text-success", label: `On time, in at ${fmtTime(d.in!)}` }
+        ? { cls: LEAVE_CLS, label: "Uninformed leave", mark: "U" }
+        : { cls: LEAVE_CLS, label: "Unpaid leave", mark: "LWP" }
+  if (d.kind === "half") return { cls: "bg-sky-100 text-sky-700", label: "Half day", mark: "½" }
+  if (d.lateBy && !d.lateCovered) return { cls: "bg-orange-100 text-orange-700", label: `Late by ${d.lateBy} min` }
+  const onTime = "bg-success-muted text-success"
+  if (d.lateCovered) return { cls: onTime, label: `Late ${d.lateBy} min, allowed by privilege` }
+  return { cls: onTime, label: `On time, in at ${fmtTime(d.in!)}` }
 }
 
 export const calendarLegend: DayTone[] = [
   { cls: "bg-success-muted", label: "On time" },
-  { cls: "bg-warning-muted ring-1 ring-inset ring-warning/40", label: "Late" },
-  { cls: "bg-info-muted", label: "Late, privilege" },
-  { cls: "bg-orange-100", label: "Half day" },
-  { cls: "bg-violet-100", label: "Planned leave" },
-  { cls: "bg-rose-200", label: "Unplanned leave" },
-  { cls: "bg-danger", label: "Unpaid leave" },
-  { cls: "bg-muted/70", label: "Sunday / holiday" },
+  { cls: "bg-orange-100", label: "Late" },
+  { cls: "bg-violet-100", label: "Leave (I informed, U uninformed, LWP unpaid)" },
+  { cls: "bg-sky-100", label: "Half day" },
+  { cls: "border border-border", label: "Sunday / holiday" },
 ]
 
 const dayTitle = (d: Day) => {
@@ -113,34 +115,40 @@ const weekHead = ["M", "T", "W", "T", "F", "S", "S"]
 export function MonthCalendar({ m, days, small }: { m: number; days: Day[]; small?: boolean }) {
   const first = days[0]?.dow ?? new Date(Date.UTC(2026, m, 1)).getUTCDay()
   const offset = (first + 6) % 7
+  const prevLast = new Date(Date.UTC(2026, m, 0)).getUTCDate()
+  const trailing = (7 - ((offset + days.length) % 7)) % 7
+  /** faded day of the previous / next month, so the week never looks shifted */
+  const outside = (key: string, n: number) => (
+    <span key={key} className={cn("flex items-center justify-center", small ? "size-3.5" : "h-8 text-xs text-muted-foreground/30")}>
+      {!small && n}
+    </span>
+  )
   return (
     <div>
       {small && <p className="mb-1 text-xs text-muted-foreground">{monthShort[m]}</p>}
       <div className={cn("grid grid-cols-7", small ? "gap-[3px]" : "gap-1")}>
         {!small && weekHead.map((w, i) => <span key={i} className="pb-1 text-center text-[11px] text-muted-foreground">{w}</span>)}
-        {Array.from({ length: offset }, (_, i) => (
-          <span key={"e" + i} />
-        ))}
+        {Array.from({ length: offset }, (_, i) => outside("p" + i, prevLast - offset + 1 + i))}
         {days.map((d) => {
           const t = toneOf(d)
-          const short = d.net !== undefined && d.net < d.required - 15
           return (
             <span
               key={d.date}
               title={dayTitle(d)}
               className={cn(
-                "relative flex items-center justify-center rounded",
+                "relative flex flex-col items-center justify-center rounded leading-none",
                 small ? "size-3.5" : "h-8 text-xs",
                 t.cls,
-                d.kind === "future" && !small && "border border-dashed border-border",
+                small && d.leave === "unpaid" && "bg-violet-400",
               )}
             >
               {!small && d.d}
-              {!small && short && <span className="absolute bottom-1 size-1 rounded-full bg-danger" />}
+              {!small && t.mark && <span className="mt-0.5 text-[8px] leading-none">{t.mark}</span>}
               {!small && d.kind === "wfh" && <span className="absolute right-1 top-0.5 text-[8px] text-muted-foreground">WFH</span>}
             </span>
           )
         })}
+        {Array.from({ length: trailing }, (_, i) => outside("n" + i, i + 1))}
       </div>
     </div>
   )

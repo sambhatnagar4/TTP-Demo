@@ -347,7 +347,7 @@ export default function ReportsPage() {
                           <td className={td}>{Math.round(s.attendancePct)}%</td>
                           <td className={td}>
                             {s.leaveDays}
-                            {s.unplanned + s.unpaid > 0 && <span className="ml-1 text-xs text-danger" title="Unplanned or unpaid">({s.unplanned + s.unpaid} unpl.)</span>}
+                            {s.unplanned + s.unpaid > 0 && <span className="ml-1 text-xs text-danger" title="Uninformed or unpaid">({s.unplanned + s.unpaid} uninf.)</span>}
                           </td>
                           <td className={td}>{s.onTime}</td>
                           <td className={cn(td, s.late / Math.max(1, s.timed) >= 0.15 && "text-danger")}>

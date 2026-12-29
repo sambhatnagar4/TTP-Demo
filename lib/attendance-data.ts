@@ -453,8 +453,8 @@ export function insightsOf(id: string, s: Summary, p: Period): Insight[] {
   if (big(s.shortMin, 180)) out.push({ tone: "bad", text: `Worked ${fmtHrs(s.shortMin)} less than needed ${per}` })
   if (s.leftEarly >= 3 && big(s.leftEarly, 2)) out.push({ tone: "bad", text: `Left before ${fmtTime(SHIFT.end)} on ${s.leftEarly} days` })
   if (s.unplanned + s.unpaid >= 2 && big(s.unplanned + s.unpaid, 1))
-    out.push({ tone: "bad", text: `${pl(s.unplanned + s.unpaid, "unplanned leave")} (told on the same day)${s.unpaid ? `, ${s.unpaid} unpaid` : ""}` })
-  if (s.nearOff >= 2) out.push({ tone: "bad", text: `${pl(s.nearOff, "unplanned leave")} fell right next to a Sunday or holiday` })
+    out.push({ tone: "bad", text: `${pl(s.unplanned + s.unpaid, "uninformed leave")} (told on the same day)${s.unpaid ? `, ${s.unpaid} unpaid` : ""}` })
+  if (s.nearOff >= 2) out.push({ tone: "bad", text: `${pl(s.nearOff, "uninformed leave")} fell right next to a Sunday or holiday` })
   if (s.breakDays && s.lunchOver / s.breakDays >= 0.2) out.push({ tone: "bad", text: `Breaks went over the free 60 min on ${s.lunchOver} days` })
   if (s.avgBreaks >= 5.5) out.push({ tone: "bad", text: `Frequent breaks: about ${Math.round(s.avgBreaks)} breaks a day` })
   else if (s.avgBreaks <= 3.2 && s.breakDays >= 5) out.push({ tone: "good", text: `Sits and works steadily: about ${Math.round(s.avgBreaks)} breaks a day` })
@@ -549,8 +549,8 @@ export function writeSummary(id: string, s: Summary, p: Period, rank?: { rank: n
   /* attendance and leaves */
   const used = paidUsedTill(id, p.kind === "year" ? 11 : p.m)
   const kinds = [
-    s.planned && `${s.planned} planned`,
-    s.unplanned && `${s.unplanned} unplanned (told the same day)`,
+    s.planned && `${s.planned} informed`,
+    s.unplanned && `${s.unplanned} uninformed (told the same day)`,
     s.unpaid && `${s.unpaid} unpaid`,
     s.half && pl(s.half, "half day"),
   ].filter(Boolean) as string[]
@@ -561,7 +561,7 @@ export function writeSummary(id: string, s: Summary, p: Period, rank?: { rank: n
     text: join([
       `Present on ${s.present} of ${s.workingDays} working days (${Math.round(s.attendancePct)}%).`,
       leaveText,
-      s.nearOff > 0 && `${pl(s.nearOff, "unplanned leave")} fell right next to a Sunday or holiday.`,
+      s.nearOff > 0 && `${pl(s.nearOff, "uninformed leave")} fell right next to a Sunday or holiday.`,
       p.kind === "year"
         ? `Used ${s.paidUsed} of ${PAID_LEAVES_PER_YEAR} paid leaves${PAID_LEAVES_PER_YEAR - s.paidUsed > 0 ? `; ${PAID_LEAVES_PER_YEAR - s.paidUsed} left, they lapse on 31 Dec` : ", none left"}.`
         : `Paid leaves used: ${s.paidUsed} this month, ${used} of ${PAID_LEAVES_PER_YEAR} this year so far.`,
@@ -601,7 +601,7 @@ export function writeSummary(id: string, s: Summary, p: Period, rank?: { rank: n
     Punctuality: "coming late",
     "Work hours": "short working hours",
     "Breaks and lunch": "long or frequent breaks",
-    "Attendance and leaves": "unplanned or unpaid leaves",
+    "Attendance and leaves": "uninformed or unpaid leaves",
     Punching: "missed punches",
   }
   const pts = [punct, hours, breaks, att, punch]
