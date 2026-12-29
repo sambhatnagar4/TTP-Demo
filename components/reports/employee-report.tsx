@@ -197,7 +197,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
           note="60 min a day free for lunch and breaks"
           tiles={[
             ["Working style", style, style === "Frequent breaks" ? bad : style === "Steady sitter" ? good : ""],
-            ["Breaks a day", s.avgBreaks.toFixed(1), s.avgBreaks >= 5.5 ? bad : ""],
+            ["Breaks a day", Math.round(s.avgBreaks), s.avgBreaks >= 5.5 ? bad : ""],
             ["Break time a day", `${Math.round(s.avgBreakMin)} min`],
             ["Longest break", `${s.longestBreak} min`],
             ["Under 40 min (worked in lunch)", dd(s.lunchSkipped), s.lunchSkipped / bd >= 0.4 ? good : ""],
@@ -283,7 +283,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
                     <td className="px-3 py-1.5">{fmtHrs(s.extraMin)}</td>
                     <td className="px-3 py-1.5">{s.leaveDays}</td>
                     <td className={cn("px-3 py-1.5", s.unplanned + s.unpaid >= 2 && bad)}>{s.unplanned + s.unpaid}</td>
-                    <td className="px-3 py-1.5">{s.avgBreaks.toFixed(1)}</td>
+                    <td className="px-3 py-1.5">{Math.round(s.avgBreaks)}</td>
                     <td className="px-3 py-1.5">{s.lunchOver}</td>
                   </tr>
                 ))}

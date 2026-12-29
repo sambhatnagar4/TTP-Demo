@@ -459,8 +459,8 @@ export function insightsOf(id: string, s: Summary, p: Period): Insight[] {
   if (s.nearOff >= 2) out.push({ tone: "bad", text: `${pl(s.nearOff, "unplanned leave")} fell right next to a Sunday or holiday` })
   if (s.breakDays && s.lunchSkipped / s.breakDays >= 0.4) out.push({ tone: "good", text: `Often works through lunch: used less than 40 min of breaks on ${s.lunchSkipped} days` })
   if (s.breakDays && s.lunchOver / s.breakDays >= 0.2) out.push({ tone: "bad", text: `Breaks went over the free 60 min on ${s.lunchOver} days` })
-  if (s.avgBreaks >= 5.5) out.push({ tone: "bad", text: `Frequent breaks: about ${s.avgBreaks.toFixed(1)} breaks a day` })
-  else if (s.avgBreaks <= 3.2 && s.breakDays >= 5) out.push({ tone: "good", text: `Sits and works steadily: about ${s.avgBreaks.toFixed(1)} breaks a day` })
+  if (s.avgBreaks >= 5.5) out.push({ tone: "bad", text: `Frequent breaks: about ${Math.round(s.avgBreaks)} breaks a day` })
+  else if (s.avgBreaks <= 3.2 && s.breakDays >= 5) out.push({ tone: "good", text: `Sits and works steadily: about ${Math.round(s.avgBreaks)} breaks a day` })
   if (s.missed >= 3 && big(s.missed, 1)) out.push({ tone: "bad", text: `Forgot to punch ${s.missed} times (needed fixing)` })
   if (p.kind === "year") {
     const left = PAID_LEAVES_PER_YEAR - s.paidUsed
@@ -541,7 +541,7 @@ export function writeSummary(id: string, s: Summary, p: Period, rank?: { rank: n
     topic: "Breaks and lunch",
     tone: s.lunchOver / bd >= 0.2 || s.avgBreaks >= 5.5 ? "bad" : s.lunchSkipped / bd >= 0.4 || s.avgBreaks <= 3.2 ? "good" : "info",
     text: join([
-      `Takes about ${s.avgBreaks.toFixed(1)} breaks a day, ${Math.round(s.avgBreakMin)} min in total, ${s.avgBreakMin <= SHIFT.freeBreak ? "within" : "more than"} the free 60 min.`,
+      `Takes about ${Math.round(s.avgBreaks)} breaks a day, ${Math.round(s.avgBreakMin)} min in total, ${s.avgBreakMin <= SHIFT.freeBreak ? "within" : "more than"} the free 60 min.`,
       s.avgBreaks >= 5.5 ? "Gets up often, so work is broken into small pieces." : s.avgBreaks <= 3.2 ? "Sits and works steadily with few breaks." : "",
       s.lunchSkipped > 0 && `Worked through lunch (under 40 min of breaks) on ${days(s.lunchSkipped)}.`,
       s.lunchOver > 0 ? `Went over 60 min on ${days(s.lunchOver)}; longest single break ${s.longestBreak} min.` : "Never went over 60 min.",

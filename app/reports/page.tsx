@@ -356,7 +356,7 @@ export default function ReportsPage() {
                           </td>
                           <td className={cn(td, s.shortMin >= 180 * Math.max(0.5, s.months) && "text-danger")}>{fmtHrs(s.shortMin)}</td>
                           <td className={td}>{fmtHrs(s.extraMin)}</td>
-                          <td className={cn(td, s.avgBreaks >= 5.5 && "text-danger")}>{s.avgBreaks.toFixed(1)}</td>
+                          <td className={cn(td, s.avgBreaks >= 5.5 && "text-danger")}>{Math.round(s.avgBreaks)}</td>
                           <td className={cn(td, s.lunchOver / Math.max(1, s.breakDays) >= 0.2 && "text-danger")}>{s.lunchOver}</td>
                           <td className={td}>{trend ? <TrendTag diff={trend.diff} /> : <span className="text-xs text-muted-foreground">–</span>}</td>
                         </tr>

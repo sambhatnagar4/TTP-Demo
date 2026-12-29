@@ -224,7 +224,7 @@ export function SummaryCards({
             {breakDays ? Math.round(breakMin / breakDays) : 0} min <span className="text-xs text-muted-foreground">a day · {SHIFT.freeBreak} min free</span>
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
-            {breakDays ? (breaks / breakDays).toFixed(1) : 0} breaks a day on average
+            {breakDays ? Math.round(breaks / breakDays) : 0} breaks a day on average
           </p>
           <Split
             parts={[

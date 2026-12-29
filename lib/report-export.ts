@@ -57,7 +57,7 @@ export const summaryColumns: [string, (s: Summary) => Cell][] = [
   ["Extra days", (s) => s.extraDays],
   ["Average worked per day (hrs)", (s) => hrs(s.avgNet)],
   ["Left early (days)", (s) => s.leftEarly],
-  ["Average breaks a day", (s) => Math.round(s.avgBreaks * 10) / 10],
+  ["Average breaks a day", (s) => Math.round(s.avgBreaks)],
   ["Average break time a day (min)", (s) => Math.round(s.avgBreakMin)],
   ["Longest single break (min)", (s) => s.longestBreak],
   ["Worked through lunch (days, under 40 min break)", (s) => s.lunchSkipped],
