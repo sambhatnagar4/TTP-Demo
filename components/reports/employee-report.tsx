@@ -24,7 +24,7 @@ import {
   type Summary,
 } from "@/lib/attendance-data"
 import { Avatar } from "@/components/privileges/ui"
-import { BarChart, ChartCard, DotChart, GradeChip, MonthCalendar, MonthCharts, PartBar, ScoreRing, calendarLegend, gradeFill, toneOf } from "./charts"
+import { BarChart, ChartCard, DotChart, GradeChip, MonthCalendar, MonthCharts, PartBar, ScoreRing, calendarLegend, gradeFill, shortTime, toneOf } from "./charts"
 
 /** label, value, colour */
 type Tile = [string, React.ReactNode, string?]
@@ -183,7 +183,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
         />
         <TileGroup
           title="Work hours"
-          note="8 hrs of work a day after all breaks"
+          note={`${fmtHrs(SHIFT.required)} of work a day after all breaks`}
           tiles={[
             ["Hours needed", fmtHrs(s.required)],
             ["Hours worked", fmtHrs(s.worked)],
@@ -248,10 +248,10 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
                 fill: s.avgIn > SHIFT.start + SHIFT.grace ? "fill-warning" : "fill-success",
                 title: `${monthShort[m]}: average in ${fmtTime(s.avgIn)}, late ${s.late} days`,
               }))}
-              min={540}
-              max={630}
+              min={SHIFT.start - 30}
+              max={SHIFT.start + 60}
               step={15}
-              yFmt={(v) => fmtTime(v).replace(" AM", "")}
+              yFmt={shortTime}
               refs={[{ value: SHIFT.start + SHIFT.grace, label: "" }]}
             />
           </ChartCard>

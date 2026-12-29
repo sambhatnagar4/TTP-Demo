@@ -2,7 +2,9 @@
 
 import { TODAY, employeeById, type Employee } from "./privileges-data"
 import {
+  HALF_REQUIRED,
   PAID_LEAVES_PER_YEAR,
+  SHIFT,
   attendance,
   daysFor,
   fmtDay,
@@ -72,7 +74,7 @@ const header = (title: string, p: Period, extra: string[] = []): Cell[][] => [
   ["Total Time Pay - " + title],
   ["Period", periodLabel(p)],
   ...extra.map((e) => e.split("|")),
-  ["Rules", "Shift 9:30 AM - 6:30 PM, 10 min grace, 60 min free lunch/breaks, 8 hrs work a day, 18 paid leaves a year, Sunday and holidays off"],
+  ["Rules", `Shift ${fmtTime(SHIFT.start)} - ${fmtTime(SHIFT.end)}, ${SHIFT.grace} min grace, 60 min free lunch/breaks, ${fmtHrs(SHIFT.required)} of work a day (half day ${fmtHrs(HALF_REQUIRED)}), 18 paid leaves a year, Sunday and holidays off`],
   ["Score", "Punctuality 30 + Work hours 30 + Attendance 25 + Breaks & discipline 15. A 85+, B 70+, C 55+, D below 55"],
   ["Note", "Demo report with made-up data"],
   [],

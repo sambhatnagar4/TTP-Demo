@@ -4,8 +4,11 @@
 import { TODAY, employees, grantedItems, initialRequests, isActive, type Employee } from "./privileges-data"
 
 export const YEAR = 2026
-/** shift 9:30 AM to 6:30 PM, times are minutes from midnight */
-export const SHIFT = { start: 570, end: 1110, grace: 10, early: 15, freeBreak: 60, required: 480 }
+/** shift 10:30 AM to 8:00 PM (9.5 hrs in office, 60 min free for lunch and breaks, so 8.5 hrs of work).
+    Times are minutes from midnight. */
+export const SHIFT = { start: 630, end: 1200, grace: 10, early: 15, freeBreak: 60, required: 510 }
+/** half day = half the work */
+export const HALF_REQUIRED = SHIFT.required / 2
 export const PAID_LEAVES_PER_YEAR = 18
 
 export const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -224,7 +227,7 @@ function build(e: Employee): Day[] {
 
       const lateMin = Math.max(0, inT - SHIFT.start)
       let outT: number
-      if (half) outT = inT + 270 + Math.round(gauss() * 12)
+      if (half) outT = inT + HALF_REQUIRED + 25 + Math.round(gauss() * 12)
       else if (rnd() < p.leaveEarly * drift) outT = SHIFT.end - 15 - Math.round(rnd() * 75)
       else outT = SHIFT.end + Math.round(p.stay + gauss() * 18 + lateMin * 0.5)
       outT = Math.max(outT, inT + 180)
@@ -243,7 +246,7 @@ function build(e: Employee): Day[] {
         breakMin,
         longestBreak,
         net: outT - inT - breakMin,
-        required: half ? 240 : SHIFT.required,
+        required: half ? HALF_REQUIRED : SHIFT.required,
         lateBy: late ? lateMin : undefined,
         lateCovered: late && !!lp && (lp.limit === undefined || lateMin <= lp.limit),
         early: inT <= SHIFT.start - SHIFT.early,
@@ -538,7 +541,7 @@ export function writeSummary(id: string, s: Summary, p: Period, rank?: { rank: n
     tone: shortShare >= 0.03 || s.shortDays / t >= 0.2 ? "bad" : s.extraMin > s.shortMin * 3 && s.worked >= s.required ? "good" : "info",
     text: join([
       `Had to work ${fmtHrs(s.required)} and worked ${fmtHrs(s.worked)}, about ${fmtHrs(s.avgNet)} a day after breaks.`,
-      s.shortDays ? `Fell short of 8 hours on ${days(s.shortDays)} (${fmtHrs(s.shortMin)} less in total)` : "Never fell short of 8 hours",
+      s.shortDays ? `Fell short of the ${fmtHrs(SHIFT.required)} needed on ${days(s.shortDays)} (${fmtHrs(s.shortMin)} less in total)` : `Never fell short of the ${fmtHrs(SHIFT.required)} needed`,
       s.extraDays ? `and stayed extra on ${days(s.extraDays)} (${fmtHrs(s.extraMin)} more).` : "and did no real extra time.",
       s.leftEarly > 0 && `Left before ${fmtTime(SHIFT.end)} without permission on ${days(s.leftEarly)}.`,
     ]),

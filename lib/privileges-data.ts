@@ -44,7 +44,7 @@ export const privilegeTypes: PrivilegeType[] = [
     id: "flexi_hours",
     name: "Flexible hours",
     category: "Timing",
-    description: "Comes and goes on own time; does not need to complete the 9-hour shift.",
+    description: "Comes and goes on own time; does not need to complete the 9.5-hour shift (10:30 AM to 8:00 PM).",
     effect: "Shift-hours rule is off: no short-hours, half-day or absent mark for fewer hours.",
     limit: { label: "Minimum hours a day", unit: "hrs", default: 0 },
     enabled: true,

@@ -67,6 +67,9 @@ export function PartBar({ label, value, max }: { label: string; value: number; m
 
 /* ---------- calendar ---------- */
 
+/** 10:30 style, no AM/PM, for chart axes */
+export const shortTime = (v: number) => fmtTime(v).replace(/ [AP]M$/, "")
+
 export type DayTone = { cls: string; label: string }
 
 export function toneOf(d: Day): DayTone {
@@ -257,10 +260,10 @@ export function MonthCharts({ m, days }: { m: number; days: Day[] }) {
   return (
     <div className="p-cols-2 grid gap-3 lg:grid-cols-2">
       <ChartCard title="Arrival time each day" note={`Shift starts ${fmtTime(SHIFT.start)}, ${SHIFT.grace} min grace`} legend={[["fill-primary", "Early"], ["fill-success", "On time"], ["fill-warning", "Late"], ["fill-info/60", "Late, privilege"]]}>
-        <DotChart points={arrival} min={510} max={700} step={30} yFmt={(v) => fmtTime(v).replace(" AM", "")} refs={[{ value: SHIFT.start + SHIFT.grace, label: "Late after " + fmtTime(SHIFT.start + SHIFT.grace) }]} every={2} />
+        <DotChart points={arrival} min={SHIFT.start - 60} max={SHIFT.start + 130} step={30} yFmt={shortTime} refs={[{ value: SHIFT.start + SHIFT.grace, label: "Late after " + fmtTime(SHIFT.start + SHIFT.grace) }]} every={2} />
       </ChartCard>
       <ChartCard title="Hours worked each day" note="After taking out all breaks" legend={[["fill-success/70", "Full"], ["fill-danger/80", "Short"], ["fill-primary/80", "Extra"]]}>
-        <BarChart points={hours} max={12} step={2} yFmt={(v) => `${v}h`} refs={[{ value: 8, label: "8 hrs needed" }]} every={2} />
+        <BarChart points={hours} max={12} step={2} yFmt={(v) => `${v}h`} refs={[{ value: SHIFT.required / 60, label: `${fmtHrs(SHIFT.required)} needed` }]} every={2} />
       </ChartCard>
     </div>
   )

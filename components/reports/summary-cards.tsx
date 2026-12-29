@@ -183,7 +183,7 @@ export function SummaryCards({
 
         <Card title="Work hours">
           <p className="mt-1 text-xl text-foreground">
-            {fmtHrs(avgNet)} <span className="text-xs text-muted-foreground">worked a day · 8h needed</span>
+            {fmtHrs(avgNet)} <span className="text-xs text-muted-foreground">worked a day · {fmtHrs(SHIFT.required)} needed</span>
           </p>
           <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
             <div className="rounded-lg bg-danger-muted/60 px-2 py-1.5">

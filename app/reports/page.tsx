@@ -268,7 +268,7 @@ export default function ReportsPage() {
               {/* rules */}
               <div className="space-y-1 rounded-xl bg-card px-4 py-2.5 text-xs text-muted-foreground">
                 <p>
-                  <span className="text-foreground">Rules used:</span> shift {fmtTime(SHIFT.start)} to {fmtTime(SHIFT.end)} · {SHIFT.grace} min grace · 60 min free for lunch and breaks · 8 hrs of
+                  <span className="text-foreground">Rules used:</span> shift {fmtTime(SHIFT.start)} to {fmtTime(SHIFT.end)} · {SHIFT.grace} min grace · 60 min free for lunch and breaks · {fmtHrs(SHIFT.required)} of
                   work a day · {PAID_LEAVES_PER_YEAR} paid leaves a year · Sunday and holidays off · approved privileges are respected (no late mark if covered)
                 </p>
                 <p>
