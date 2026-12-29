@@ -197,8 +197,8 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
           note="60 min a day free for lunch and breaks"
           tiles={[
             ["Working style", style, style === "Frequent breaks" ? bad : style === "Steady sitter" ? good : ""],
-            ["Breaks a day", Math.round(s.avgBreaks), s.avgBreaks >= 5.5 ? bad : ""],
-            ["Break time a day", `${Math.round(s.avgBreakMin)} min`],
+            ["Average breaks a day", Math.round(s.avgBreaks), s.avgBreaks >= 5.5 ? bad : ""],
+            ["Average break time a day", `${Math.round(s.avgBreakMin)} min`],
             ["Longest break", `${s.longestBreak} min`],
             ["Under 40 min (worked in lunch)", dd(s.lunchSkipped), s.lunchSkipped / bd >= 0.4 ? good : ""],
             ["40–60 min", dd(s.breakDays - s.lunchSkipped - s.lunchOver)],
