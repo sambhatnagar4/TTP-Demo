@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { ArrowLeft, ArrowDownRight, ArrowUpRight, CircleAlert, CircleCheck, Info, ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { employeeById } from "@/lib/privileges-data"
+import { TODAY, employeeById } from "@/lib/privileges-data"
 import {
   PAID_LEAVES_PER_YEAR,
   SHIFT,
@@ -108,7 +108,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
             {trend && <TrendTag diff={trend.diff} vs={trend.vs} />}
           </div>
         </div>
-        <div className="grid w-full gap-x-6 gap-y-3 sm:grid-cols-2 lg:w-[420px]">
+        <div className="p-w-420 grid w-full gap-x-6 gap-y-3 sm:grid-cols-2 lg:w-[420px]">
           <PartBar label="Punctuality" value={sc.punctuality} max={30} />
           <PartBar label="Work hours" value={sc.hours} max={30} />
           <PartBar label="Attendance & leaves" value={sc.attendance} max={25} />
@@ -117,7 +117,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
       </div>
 
       {/* stands out + calendar */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+      <div className="p-cols-side grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
         <div className="rounded-xl bg-card p-4">
           <p className="text-sm text-foreground">What stands out</p>
           <ul className="mt-2 space-y-2">
@@ -137,7 +137,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
           {period.kind === "month" ? (
             <MonthCalendar m={period.m} days={days} />
           ) : (
-            <div className="grid grid-cols-3 gap-x-4 gap-y-3 sm:grid-cols-4 xl:grid-cols-6">
+            <div className="p-cols-6 grid grid-cols-3 gap-x-4 gap-y-3 sm:grid-cols-4 xl:grid-cols-6">
               {Array.from({ length: 12 }, (_, m) => (
                 <MonthCalendar key={m} m={m} small days={attendance[id].filter((d) => d.m === m)} />
               ))}
@@ -164,7 +164,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
       {period.kind === "month" ? (
         <MonthCharts m={period.m} days={days} />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="p-cols-2 grid gap-4 lg:grid-cols-2">
           <ChartCard title="Score by month" legend={[["fill-success", "A"], ["fill-primary", "B"], ["fill-warning", "C"], ["fill-danger", "D"]]}>
             <BarChart
               points={months.map(({ m, s }) => ({ label: monthShort[m], value: s.score.total, fill: gradeFill[gradeOf(s.score.total).grade], title: `${monthShort[m]}: ${s.score.total} (${s.score.grade})` }))}
@@ -193,7 +193,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
       )}
 
       {/* numbers */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="p-cols-4 grid gap-4 lg:grid-cols-2">
         <Section
           title="Punctuality"
           note={`Shift ${fmtTime(SHIFT.start)} to ${fmtTime(SHIFT.end)} · late after ${SHIFT.grace} min · early = ${SHIFT.early} min or more before`}
@@ -259,7 +259,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
 
       {/* month by month / day by day */}
       {period.kind === "year" ? (
-        <div className="overflow-hidden rounded-xl bg-card">
+        <div className="p-flow overflow-hidden rounded-xl bg-card">
           <p className="px-4 pt-3 text-sm text-foreground">Month by month</p>
           <div className="overflow-x-auto">
             <table className="mt-2 w-full min-w-[860px]">
@@ -295,7 +295,8 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl bg-card">
+        <div className="p-flow overflow-hidden rounded-xl bg-card">
+          <p className="print-only px-4 pt-3 text-sm text-foreground">Day-by-day punch log</p>
           <button onClick={() => setShowLog((v) => !v)} className="no-print flex w-full items-center justify-between px-4 py-3 text-sm text-foreground hover:bg-muted/30">
             Day-by-day punch log
             <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", showLog && "rotate-180")} />
@@ -313,7 +314,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
               </thead>
               <tbody>
                 {days
-                  .filter((d) => d.kind !== "future")
+                  .filter((d) => d.date <= TODAY)
                   .map((d) => {
                     const t = toneOf(d)
                     const short = d.net !== undefined && d.net < d.required - 15

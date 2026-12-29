@@ -194,14 +194,14 @@ function build(e: Employee): Day[] {
       else if (rnd() < (p.unpaid / 300) * (edge ? 1 + p.edgeBias : 1)) leave = "unpaid"
       if (leave) {
         if (leave !== "unpaid") {
-          if (paid >= PAID_LEAVES_PER_YEAR) leave = "unpaid"
+          if (paid + 1 > PAID_LEAVES_PER_YEAR) leave = "unpaid"
           else paid++
         }
         out.push({ ...base, kind: "leave", leave, nearOff: leave !== "planned" && edge })
         continue
       }
 
-      const half = rnd() < p.half / 300
+      const half = rnd() < p.half / 300 && paid + 0.5 <= PAID_LEAVES_PER_YEAR
       if (half) paid += 0.5
       const wfhPriv = privilegeOn(e.id, date, dow, "wfh")
       const wfh = !half && rnd() < (wfhPriv ? 0.22 : p.wfh / 25)

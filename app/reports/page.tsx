@@ -95,6 +95,16 @@ export default function ReportsPage() {
   }, [all, grade, query, sort])
 
 
+  // links like ?emp=CT1304&view=year or ?view=month&m=10 open straight to that report
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    if (q.get("view") === "year") setKind("year")
+    const m = Number(q.get("m"))
+    if (q.has("m") && m >= 0 && m <= todayMonth) setMonth(m)
+    const emp = q.get("emp")
+    if (emp && tracked.some((e) => e.id === emp)) setSelected(emp)
+  }, [])
+
   // print after the screen shows the asked period
   useEffect(() => {
     if (!printing) return
@@ -266,7 +276,7 @@ export default function ReportsPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl bg-card">
+              <div className="p-flow rounded-xl bg-card">
                 <div className="no-print flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
                   {role !== "teamLeader" && (
                     <div className="flex flex-wrap gap-1">
@@ -315,7 +325,7 @@ export default function ReportsPage() {
                           <td className={cn(td, "text-muted-foreground")}>{rank}</td>
                           <td className={td}>
                             <div className="flex items-center gap-2.5">
-                              <Avatar name={e.name} />
+                              <Avatar name={e.name} className="p-hide" />
                               <div>
                                 <p className="text-primary">{e.name}</p>
                                 <p className="text-xs text-muted-foreground">

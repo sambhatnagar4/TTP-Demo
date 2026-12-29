@@ -255,7 +255,7 @@ export function MonthCharts({ m, days }: { m: number; days: Day[] }) {
     })
   }
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="p-cols-2 grid gap-4 lg:grid-cols-2">
       <ChartCard title="Arrival time each day" note={`Shift starts ${fmtTime(SHIFT.start)}, ${SHIFT.grace} min grace`} legend={[["fill-primary", "Early"], ["fill-success", "On time"], ["fill-warning", "Late"], ["fill-info/60", "Late, privilege"]]}>
         <DotChart points={arrival} min={510} max={700} step={30} yFmt={(v) => fmtTime(v).replace(" AM", "")} refs={[{ value: SHIFT.start + SHIFT.grace, label: "Late after " + fmtTime(SHIFT.start + SHIFT.grace) }]} every={2} />
       </ChartCard>

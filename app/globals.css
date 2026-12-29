@@ -200,18 +200,22 @@
   }
 }
 
-/* report print / save as PDF */
+/* report print / save as PDF: compact, boxes side by side, few page breaks */
 .print-only {
   display: none;
 }
 @media print {
   @page {
     size: A4 landscape;
-    margin: 10mm;
+    margin: 8mm;
   }
   html,
   body {
     background: #fff !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .no-print {
     display: none !important;
@@ -224,11 +228,64 @@
     overflow: visible !important;
     display: block !important;
   }
-  * {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+  main.print-full {
+    zoom: 0.7;
+    padding: 0 !important;
+  }
+  .bg-background {
+    background: #fff !important;
+  }
+  main.print-full .space-y-4 > :not(:last-child),
+  main.print-full.space-y-4 > :not(:last-child) {
+    margin-bottom: 10px !important;
+  }
+  main.print-full .space-y-4 > * + *,
+  main.print-full.space-y-4 > * + * {
+    margin-top: 0 !important;
+  }
+  .p-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .p-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .p-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+  .p-cols-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+  .p-cols-side {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) !important;
+  }
+  .p-hide {
+    display: none !important;
+  }
+  .p-w-420 {
+    width: 420px !important;
   }
   .rounded-xl {
     break-inside: avoid;
+    border: 1px solid var(--border);
+  }
+  .p-flow {
+    break-inside: auto !important;
+  }
+  .overflow-x-auto {
+    overflow: visible !important;
+  }
+  table {
+    min-width: 0 !important;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  .p-flow td,
+  .p-flow th {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
   }
 }

@@ -1,6 +1,6 @@
 /* Builds the downloadable reports (CSV opens straight in Excel). */
 
-import { employeeById, type Employee } from "./privileges-data"
+import { TODAY, employeeById, type Employee } from "./privileges-data"
 import {
   PAID_LEAVES_PER_YEAR,
   attendance,
@@ -134,7 +134,7 @@ export function employeeReport(id: string, p: Period) {
     rows.push(["Day by day"])
     rows.push(["Date", "Day", "Status", "In", "Out", "Worked", "Required", "Short / extra", "Breaks", "Break time (min)", "Longest break (min)", "Late by (min)", "Notes"])
     const dn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-    for (const d of attendance[id].filter((x) => x.m === p.m && x.kind !== "future")) {
+    for (const d of attendance[id].filter((x) => x.m === p.m && x.date <= TODAY)) {
       const status =
         d.kind === "off" ? "Sunday" : d.kind === "holiday" ? `Holiday: ${d.holiday}` : d.kind === "leave" ? `${d.leave![0].toUpperCase()}${d.leave!.slice(1)} leave` : d.kind === "half" ? "Half day" : d.kind === "wfh" ? "Work from home" : "Present"
       const notes = [

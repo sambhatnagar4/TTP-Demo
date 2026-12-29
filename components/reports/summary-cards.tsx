@@ -95,7 +95,7 @@ export function SummaryCards({
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="p-cols-3 grid gap-3 lg:grid-cols-3">
         {/* overall */}
         <Card title={`${scope} score · ${n} employees`}>
           <div className="mt-1 flex items-center gap-2">
@@ -166,7 +166,7 @@ export function SummaryCards({
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="p-cols-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card title="Punctuality">
           <p className="mt-1 text-xl text-foreground">
             {timed ? Math.round(((timed - late) / timed) * 100) : 0}% <span className="text-xs text-muted-foreground">came on time</span>
