@@ -256,7 +256,10 @@
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   }
   .p-cols-side {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) !important;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) !important;
+  }
+  .p-cols-hdr {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
   }
   .p-hide {
     display: none !important;

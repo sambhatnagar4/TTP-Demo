@@ -28,8 +28,8 @@ import { GradeChip } from "@/components/reports/charts"
 import { SummaryCards } from "@/components/reports/summary-cards"
 import { EmployeeReport, TrendTag } from "@/components/reports/employee-report"
 
-const th = "px-3 py-2.5 text-left text-[11px] font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap"
-const td = "px-3 py-2.5 text-sm whitespace-nowrap"
+const th = "px-2 py-2.5 text-left text-[11px] font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap"
+const td = "px-2 py-2 text-sm whitespace-nowrap"
 const departments = ["All", ...Array.from(new Set(tracked.map((e) => e.department)))]
 
 type SortKey = "rank" | "name" | "score" | "att" | "leaves" | "late" | "early" | "onTime" | "short" | "extra" | "breaks" | "over" | "trend"
@@ -301,7 +301,7 @@ export default function ReportsPage() {
                   </div>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[1180px]">
+                  <table className="w-full">
                     <thead className="bg-[#f0f3f8]">
                       <tr>
                         {sortTh("rank", "Rank")}
@@ -314,8 +314,8 @@ export default function ReportsPage() {
                         {sortTh("late", "Late")}
                         {sortTh("short", "Short hrs")}
                         {sortTh("extra", "Extra hrs")}
-                        {sortTh("breaks", "Breaks/day")}
-                        {sortTh("over", "Over 60 min")}
+                        {sortTh("breaks", "Breaks")}
+                        {sortTh("over", "60+ min")}
                         {sortTh("trend", "Trend")}
                       </tr>
                     </thead>
@@ -325,7 +325,7 @@ export default function ReportsPage() {
                           <td className={cn(td, "text-muted-foreground")}>{rank}</td>
                           <td className={td}>
                             <div className="flex items-center gap-2.5">
-                              <Avatar name={e.name} className="p-hide" />
+                              <Avatar name={e.name} className="p-hide size-7 text-[11px]" />
                               <div>
                                 <p className="text-primary">{e.name}</p>
                                 <p className="text-xs text-muted-foreground">
@@ -337,7 +337,7 @@ export default function ReportsPage() {
                           <td className={td}>
                             <div className="flex items-center gap-2">
                               <span className="w-6 text-foreground">{s.score.total}</span>
-                              <span className="h-1.5 w-14 rounded-full bg-muted">
+                              <span className="h-1.5 w-10 rounded-full bg-muted">
                                 <span
                                   className={cn("block h-1.5 rounded-full", { A: "bg-success", B: "bg-primary", C: "bg-warning", D: "bg-danger" }[s.score.grade])}
                                   style={{ width: `${s.score.total}%` }}
@@ -349,18 +349,18 @@ export default function ReportsPage() {
                           <td className={td}>{Math.round(s.attendancePct)}%</td>
                           <td className={td}>
                             {s.leaveDays}
-                            {s.unplanned + s.unpaid > 0 && <span className="ml-1 text-xs text-danger">({s.unplanned + s.unpaid} unplanned)</span>}
+                            {s.unplanned + s.unpaid > 0 && <span className="ml-1 text-xs text-danger" title="Unplanned or unpaid">({s.unplanned + s.unpaid} unpl.)</span>}
                           </td>
                           <td className={td}>{s.onTime}</td>
                           <td className={td}>{s.early}</td>
                           <td className={cn(td, s.late / Math.max(1, s.timed) >= 0.15 && "text-danger")}>
                             {s.late}
-                            {s.lateCovered > 0 && <span className="ml-1 text-xs text-info">+{s.lateCovered} privilege</span>}
+                            {s.lateCovered > 0 && <span className="ml-1 text-xs text-info" title="Late but allowed by an approved privilege">+{s.lateCovered} priv.</span>}
                           </td>
                           <td className={cn(td, s.shortDays >= 3 * Math.max(0.5, s.months) && "text-danger")}>{s.shortMin ? fmtHrs(s.shortMin) : "–"}</td>
                           <td className={td}>{s.extraMin ? fmtHrs(s.extraMin) : "–"}</td>
                           <td className={cn(td, s.avgBreaks >= 5.5 && "text-danger")}>{s.avgBreaks.toFixed(1)}</td>
-                          <td className={cn(td, s.lunchOver / Math.max(1, s.breakDays) >= 0.2 && "text-danger")}>{s.lunchOver} days</td>
+                          <td className={cn(td, s.lunchOver / Math.max(1, s.breakDays) >= 0.2 && "text-danger")}>{s.lunchOver}</td>
                           <td className={td}>{trend ? <TrendTag diff={trend.diff} /> : <span className="text-xs text-muted-foreground">–</span>}</td>
                         </tr>
                       ))}
@@ -375,7 +375,7 @@ export default function ReportsPage() {
                   </table>
                 </div>
                 <p className="no-print border-t border-border px-4 py-2 text-xs text-muted-foreground">
-                  Click a name to open the full report. {kind === "month" ? "Trend is the score change vs the month before." : "Trend is Jul–Dec vs Jan–Jun."}
+                  Click a name to open the full report. Breaks = average breaks a day; 60+ min = days breaks went over the free 60 min. {kind === "month" ? "Trend is the score change vs the month before." : "Trend is Jul–Dec vs Jan–Jun."}
                 </p>
               </div>
             </>

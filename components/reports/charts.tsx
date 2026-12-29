@@ -127,7 +127,7 @@ export function MonthCalendar({ m, days, small }: { m: number; days: Day[]; smal
               title={dayTitle(d)}
               className={cn(
                 "relative flex items-center justify-center rounded",
-                small ? "size-3.5" : "h-9 text-xs",
+                small ? "size-3.5" : "h-8 text-xs",
                 t.cls,
                 d.kind === "future" && !small && "border border-dashed border-border",
               )}
@@ -255,7 +255,7 @@ export function MonthCharts({ m, days }: { m: number; days: Day[] }) {
     })
   }
   return (
-    <div className="p-cols-2 grid gap-4 lg:grid-cols-2">
+    <div className="p-cols-2 grid gap-3 lg:grid-cols-2">
       <ChartCard title="Arrival time each day" note={`Shift starts ${fmtTime(SHIFT.start)}, ${SHIFT.grace} min grace`} legend={[["fill-primary", "Early"], ["fill-success", "On time"], ["fill-warning", "Late"], ["fill-info/60", "Late, privilege"]]}>
         <DotChart points={arrival} min={510} max={700} step={30} yFmt={(v) => fmtTime(v).replace(" AM", "")} refs={[{ value: SHIFT.start + SHIFT.grace, label: "Late after " + fmtTime(SHIFT.start + SHIFT.grace) }]} every={2} />
       </ChartCard>

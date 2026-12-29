@@ -8,7 +8,8 @@ import {
   fmtDay,
   fmtHrs,
   fmtTime,
-  insightsOf,
+  tracked,
+  writeSummary,
   monthShort,
   monthly,
   paidUsedTill,
@@ -123,8 +124,10 @@ export function employeeReport(id: string, p: Period) {
   rows.push(["Summary", "Value"])
   summaryColumns.forEach(([h, f]) => rows.push([h, f(s)]))
   rows.push(["Paid leaves used this year so far", `${usedYear} of ${PAID_LEAVES_PER_YEAR}`])
-  rows.push([], ["What stands out"])
-  insightsOf(id, s, p).forEach((i) => rows.push([i.tone === "good" ? "Good" : i.tone === "bad" ? "Needs attention" : "Note", i.text]))
+  const ranked = tracked.map((x) => ({ id: x.id, t: summarize(daysFor(x.id, p)).score.total })).sort((a, b) => b.t - a.t)
+  const rank = { rank: ranked.findIndex((x) => x.id === id) + 1, of: ranked.length }
+  rows.push([], ["Performance summary"])
+  writeSummary(id, s, p, rank).forEach((i) => rows.push([i.topic, i.text]))
   rows.push([])
 
   if (p.kind === "year") {

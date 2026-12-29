@@ -479,3 +479,153 @@ export function insightsOf(id: string, s: Summary, p: Period): Insight[] {
   if (!out.some((o) => o.tone === "bad") && s.timed >= 5) out.push({ tone: "good", text: "No problems found in this period" })
   return out
 }
+
+/* ---------- written summary: every point we judge, in plain words ---------- */
+
+export type SummaryPoint = { topic: string; tone: "good" | "bad" | "info"; text: string }
+
+export function writeSummary(id: string, s: Summary, p: Period, rank?: { rank: number; of: number }): SummaryPoint[] {
+  const days = (n: number) => pl(n, "day")
+  const per = p.kind === "year" ? "this year" : "this month"
+  const t = Math.max(1, s.timed)
+  const bd = Math.max(1, s.breakDays)
+  const mo = Math.max(0.5, s.months)
+  const out: SummaryPoint[] = []
+  const join = (xs: (string | false | undefined | 0)[]) => xs.filter(Boolean).join(" ")
+
+  if (!s.timed) return [{ topic: "Overall", tone: "info", text: `No working days recorded ${per}.` }]
+
+  /* overall */
+  const tr = trendOf(id, p)
+  const trendText = !tr
+    ? ""
+    : p.kind === "year"
+      ? tr.diff === 0
+        ? "The second half of the year was the same as the first half."
+        : `The second half of the year was ${Math.abs(tr.diff)} points ${tr.diff > 0 ? "better" : "worse"} than the first half.`
+      : tr.diff === 0
+        ? `Same as ${monthNames[(p as { m: number }).m - 1]}.`
+        : `${Math.abs(tr.diff)} points ${tr.diff > 0 ? "better" : "worse"} than ${monthNames[(p as { m: number }).m - 1]}.`
+  out.push({
+    topic: "Overall",
+    tone: s.score.grade === "A" || s.score.grade === "B" ? "good" : "bad",
+    text: join([
+      `Scored ${s.score.total} out of 100 ${per}, grade ${s.score.grade} (${s.score.label.toLowerCase()})${rank ? `, rank ${rank.rank} of ${rank.of} employees` : ""}.`,
+      trendText,
+    ]),
+  })
+
+  /* punctuality */
+  const lateRate = s.late / t
+  const steady = s.spread <= 10 ? "very steady" : s.spread >= 22 ? "irregular" : "fairly steady"
+  const punct: SummaryPoint = {
+    topic: "Punctuality",
+    tone: lateRate >= 0.15 ? "bad" : lateRate <= 0.05 ? "good" : "info",
+    text: join([
+      `At work on ${days(s.timed)}: on time ${s.onTime}, early ${s.early}, late ${s.late}.`,
+      s.late ? `Late by ${Math.round(s.avgLateMin)} min on average.` : "Was never late.",
+      s.mondayLate >= 2 && `${s.mondayLate} of the late days were Mondays.`,
+      s.lateStreak >= 3 && `Was late ${s.lateStreak} working days in a row (till ${fmtDay(s.lateStreakEnd!)}).`,
+      `Usually comes in around ${fmtTime(s.avgIn)} and leaves around ${fmtTime(s.avgOut)}; arrival time is ${steady} (±${Math.round(s.spread)} min).`,
+    ]),
+  }
+  out.push(punct)
+
+  /* work hours */
+  const shortShare = s.shortMin / Math.max(1, s.required)
+  const hours: SummaryPoint = {
+    topic: "Work hours",
+    tone: shortShare >= 0.03 || s.shortDays / t >= 0.2 ? "bad" : s.extraMin > s.shortMin * 3 && s.worked >= s.required ? "good" : "info",
+    text: join([
+      `Had to work ${fmtHrs(s.required)} and worked ${fmtHrs(s.worked)}, about ${fmtHrs(s.avgNet)} a day after breaks.`,
+      s.shortDays ? `Fell short of 8 hours on ${days(s.shortDays)} (${fmtHrs(s.shortMin)} less in total)` : "Never fell short of 8 hours",
+      s.extraDays ? `and stayed extra on ${days(s.extraDays)} (${fmtHrs(s.extraMin)} more).` : "and did no real extra time.",
+      s.leftEarly > 0 && `Left before ${fmtTime(SHIFT.end)} without permission on ${days(s.leftEarly)}.`,
+    ]),
+  }
+  out.push(hours)
+
+  /* breaks and lunch */
+  const breaks: SummaryPoint = {
+    topic: "Breaks and lunch",
+    tone: s.lunchOver / bd >= 0.2 || s.avgBreaks >= 5.5 ? "bad" : s.lunchSkipped / bd >= 0.4 || s.avgBreaks <= 3.2 ? "good" : "info",
+    text: join([
+      `Takes about ${s.avgBreaks.toFixed(1)} breaks a day, ${Math.round(s.avgBreakMin)} min in total, ${s.avgBreakMin <= SHIFT.freeBreak ? "within" : "more than"} the free 60 min.`,
+      s.avgBreaks >= 5.5 ? "Gets up often, so work is broken into small pieces." : s.avgBreaks <= 3.2 ? "Sits and works steadily with few breaks." : "",
+      s.lunchSkipped > 0 && `Worked through lunch (under 40 min of breaks) on ${days(s.lunchSkipped)}.`,
+      s.lunchOver > 0 ? `Went over 60 min on ${days(s.lunchOver)}; longest single break ${s.longestBreak} min.` : "Never went over 60 min.",
+    ]),
+  }
+  out.push(breaks)
+
+  /* attendance and leaves */
+  const used = paidUsedTill(id, p.kind === "year" ? 11 : p.m)
+  const kinds = [
+    s.planned && `${s.planned} planned`,
+    s.unplanned && `${s.unplanned} unplanned (told the same day)`,
+    s.unpaid && `${s.unpaid} unpaid`,
+    s.half && pl(s.half, "half day"),
+  ].filter(Boolean) as string[]
+  const leaveText = kinds.length ? `Leave taken: ${kinds.join(", ")}.` : "Took no leave."
+  const att: SummaryPoint = {
+    topic: "Attendance and leaves",
+    tone: s.unpaid > 0 || (s.unplanned + s.unpaid) / mo >= 1.5 ? "bad" : s.attendancePct >= 95 && s.unplanned === 0 ? "good" : "info",
+    text: join([
+      `Present on ${s.present} of ${s.workingDays} working days (${Math.round(s.attendancePct)}%).`,
+      leaveText,
+      s.nearOff > 0 && `${pl(s.nearOff, "unplanned leave")} fell right next to a Sunday or holiday.`,
+      p.kind === "year"
+        ? `Used ${s.paidUsed} of ${PAID_LEAVES_PER_YEAR} paid leaves${PAID_LEAVES_PER_YEAR - s.paidUsed > 0 ? `; ${PAID_LEAVES_PER_YEAR - s.paidUsed} left, they lapse on 31 Dec` : ", none left"}.`
+        : `Paid leaves used: ${s.paidUsed} this month, ${used} of ${PAID_LEAVES_PER_YEAR} this year so far.`,
+      s.wfh > 0 && `Worked from home on ${days(s.wfh)}.`,
+    ]),
+  }
+  out.push(att)
+
+  /* punching */
+  const punch: SummaryPoint = {
+    topic: "Punching",
+    tone: s.missed / mo >= 2 ? "bad" : s.missed === 0 ? "good" : "info",
+    text: s.missed ? `Forgot to punch ${pl(s.missed, "time")}; it had to be fixed later.` : "Punched in and out correctly every day.",
+  }
+  out.push(punch)
+
+  if (s.lateCovered || s.leftEarlyCovered)
+    out.push({
+      topic: "Privileges",
+      tone: "info",
+      text: join([
+        "Has an approved special privilege.",
+        s.lateCovered > 0 && `${pl(s.lateCovered, "late arrival")} allowed by it and not counted as late.`,
+        s.leftEarlyCovered > 0 && `${pl(s.leftEarlyCovered, "early exit")} allowed by it.`,
+      ]),
+    })
+
+  /* in short */
+  const good: Record<string, string> = {
+    Punctuality: "comes on time",
+    "Work hours": "puts in extra hours",
+    "Breaks and lunch": "works steadily with few breaks",
+    "Attendance and leaves": "rarely misses work",
+    Punching: "punches correctly",
+  }
+  const bad: Record<string, string> = {
+    Punctuality: "coming late",
+    "Work hours": "short working hours",
+    "Breaks and lunch": "long or frequent breaks",
+    "Attendance and leaves": "unplanned or unpaid leaves",
+    Punching: "missed punches",
+  }
+  const pts = [punct, hours, breaks, att, punch]
+  const strong = pts.filter((x) => x.tone === "good").map((x) => good[x.topic])
+  const weak = pts.filter((x) => x.tone === "bad").map((x) => bad[x.topic])
+  out.splice(1, 0, {
+    topic: "In short",
+    tone: weak.length ? "bad" : "good",
+    text: join([
+      strong.length ? `Good: ${strong.join(", ")}.` : "",
+      weak.length ? `Needs to improve: ${weak.join(", ")}.` : "No problems found.",
+    ]),
+  })
+  return out
+}
