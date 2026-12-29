@@ -97,7 +97,7 @@ const fileTag = (p: Period) => (p.kind === "year" ? "2026" : `${monthShort[p.m]}
 
 /** whole team, one row per employee */
 export function teamReport(people: Employee[], p: Period, teamName: string) {
-  const rows: Cell[][] = header("Attendance Performance Report (Team)", p, [`Team|${teamName}`, `Employees|${people.length}`])
+  const rows: Cell[][] = header("Attendance Performance Report (All Employees)", p, [`Showing|${teamName}`, `Employees|${people.length}`])
   rows.push(["Rank", "Emp ID", "Name", "Designation", "Department", ...summaryColumns.map((c) => c[0])])
   const list = people.map((e) => ({ e, s: summarize(daysFor(e.id, p)) })).sort((a, b) => b.s.score.total - a.s.score.total)
   list.forEach(({ e, s }, i) => rows.push([i + 1, e.id, e.name, e.designation, e.department, ...summaryColumns.map((c) => c[1](s))]))
@@ -105,7 +105,7 @@ export function teamReport(people: Employee[], p: Period, teamName: string) {
     rows.push([], ["Score by month"], ["Emp ID", "Name", ...monthShort.slice(0, todayMonth + 1), "Year"])
     list.forEach(({ e, s }) => rows.push([e.id, e.name, ...monthly(e.id).map((r) => r.s.score.total), s.score.total]))
   }
-  download(`Attendance-Performance-Team-${fileTag(p)}.csv`, rows)
+  download(`Attendance-Performance-All-Employees-${fileTag(p)}.csv`, rows)
 }
 
 /** one employee: summary, what stands out, then day-by-day (month) or month-by-month (year) */

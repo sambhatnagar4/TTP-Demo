@@ -13,7 +13,6 @@ import {
   daysFor,
   fmtHrs,
   fmtTime,
-  gradeOf,
   monthNames,
   periodLabel,
   summarize,
@@ -26,6 +25,7 @@ import {
 import { employeeReport, teamReport } from "@/lib/report-export"
 import { Avatar, btn, fieldCls } from "@/components/privileges/ui"
 import { GradeChip } from "@/components/reports/charts"
+import { SummaryCards } from "@/components/reports/summary-cards"
 import { EmployeeReport, TrendTag } from "@/components/reports/employee-report"
 
 const th = "px-3 py-2.5 text-left text-[11px] font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap"
@@ -94,22 +94,6 @@ export default function ReportsPage() {
       })
   }, [all, grade, query, sort])
 
-  /* team numbers for the cards */
-  const t = useMemo(() => {
-    const sum = (f: (s: (typeof all)[number]["s"]) => number) => all.reduce((a, r) => a + f(r.s), 0)
-    const avg = all.length ? Math.round(sum((s) => s.score.total) / all.length) : 0
-    const timed = sum((s) => s.timed)
-    return {
-      avg,
-      grade: gradeOf(avg),
-      onTimePct: timed ? Math.round((sum((s) => s.onTime + s.early + s.lateCovered) / timed) * 100) : 0,
-      lateDays: sum((s) => s.late),
-      short: sum((s) => s.shortMin),
-      extra: sum((s) => s.extraMin),
-      attention: all.filter((r) => r.s.score.grade === "C" || r.s.score.grade === "D").length,
-      unplanned: sum((s) => s.unplanned + s.unpaid),
-    }
-  }, [all])
 
   // print after the screen shows the asked period
   useEffect(() => {
@@ -262,29 +246,14 @@ export default function ReportsPage() {
             <EmployeeReport id={sel.e.id} period={period} rank={sel.rank} of={all.length} onBack={() => setSelected(null)} />
           ) : (
             <>
-              {/* cards */}
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <div className="rounded-xl bg-card px-4 py-3">
-                  <p className="flex items-center gap-2 text-xl text-foreground">
-                    {t.avg} <GradeChip grade={t.grade.grade} label={t.grade.label} />
-                  </p>
-                  <p className="text-xs text-muted-foreground">Average score of {all.length} employees</p>
-                </div>
-                <div className="rounded-xl bg-card px-4 py-3">
-                  <p className="text-xl text-foreground">{t.onTimePct}%</p>
-                  <p className="text-xs text-muted-foreground">Arrivals on time · {t.lateDays} late days</p>
-                </div>
-                <div className="rounded-xl bg-card px-4 py-3">
-                  <p className="text-xl text-foreground">
-                    <span className="text-danger">{fmtHrs(t.short)}</span> <span className="text-sm text-muted-foreground">short ·</span> <span className="text-primary">{fmtHrs(t.extra)}</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">Short hours vs extra hours</p>
-                </div>
-                <div className="rounded-xl bg-card px-4 py-3">
-                  <p className="text-xl text-foreground">{t.attention}</p>
-                  <p className="text-xs text-muted-foreground">Need attention (grade C or D) · {t.unplanned} unplanned leaves</p>
-                </div>
-              </div>
+              <SummaryCards
+                rows={all}
+                scope={role === "teamLeader" ? "Team" : dept === "All" ? "Company" : dept}
+                period={period}
+                grade={grade}
+                onGrade={setGrade}
+                onOpen={setSelected}
+              />
 
               {/* rules */}
               <div className="space-y-1 rounded-xl bg-card px-4 py-2.5 text-xs text-muted-foreground">
