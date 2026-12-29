@@ -75,10 +75,10 @@ export type DayTone = { cls: string; label: string; mark?: string }
 const LEAVE_CLS = "bg-violet-100 text-violet-700"
 const OFF_CLS = "border border-border bg-transparent text-muted-foreground/60"
 
-/** only five colours: on time, late, leave, half day, Sunday / holiday */
+/** only five colours: on time, late, leave, half day, weekend / holiday */
 export function toneOf(d: Day): DayTone {
   if (d.kind === "future") return { cls: "bg-transparent text-muted-foreground/30", label: "Not yet" }
-  if (d.kind === "off") return { cls: OFF_CLS, label: "Sunday" }
+  if (d.kind === "off") return { cls: OFF_CLS, label: d.dow === 6 ? "Saturday" : "Sunday" }
   if (d.kind === "holiday") return { cls: OFF_CLS, label: d.holiday ?? "Holiday" }
   if (d.kind === "leave")
     return d.leave === "planned"
@@ -98,7 +98,7 @@ export const calendarLegend: DayTone[] = [
   { cls: "bg-orange-100", label: "Late" },
   { cls: "bg-violet-100", label: "Leave (I informed, U uninformed, LWP unpaid)" },
   { cls: "bg-sky-100", label: "Half day" },
-  { cls: "border border-border", label: "Sunday / holiday" },
+  { cls: "border border-border", label: "Weekend / holiday" },
 ]
 
 const dayTitle = (d: Day) => {

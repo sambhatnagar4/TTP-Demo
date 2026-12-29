@@ -70,7 +70,7 @@ export type Day = {
   kind: DayKind
   leave?: LeaveKind
   holiday?: string
-  /** leave taken right next to a Sunday or a holiday */
+  /** leave taken right next to a weekend or a holiday */
   nearOff?: boolean
   in?: number
   out?: number
@@ -170,7 +170,7 @@ function build(e: Employee): Day[] {
       const date = isoOf(m, d)
       const dow = new Date(Date.UTC(YEAR, m, d)).getUTCDay()
       const base = { date, m, d, dow, required: 0 }
-      if (dow === 0) {
+      if (dow === 0 || dow === 6) {
         out.push({ ...base, kind: "off" })
         continue
       }
@@ -185,16 +185,16 @@ function build(e: Employee): Day[] {
 
       const k = m / 11
       const drift = 1 + (p.drift ?? 0) * (0.5 - k) * 2
-      const edge = dow === 1 || dow === 6 || nextToHoliday(date)
+      const edge = dow === 1 || dow === 5 || nextToHoliday(date)
       let leave: LeaveKind | null = null
       if (block > 0 && paid < PAID_LEAVES_PER_YEAR - 2) {
         block--
         leave = "planned"
-      } else if (paid < PAID_LEAVES_PER_YEAR - 3 && rnd() < p.planned / 300 / 2.2) {
+      } else if (paid < PAID_LEAVES_PER_YEAR - 3 && rnd() < p.planned / 250 / 2.2) {
         block = Math.floor(rnd() * 3)
         leave = "planned"
-      } else if (rnd() < (p.unplanned / 300) * drift * (edge ? 1 + p.edgeBias : 1)) leave = "unplanned"
-      else if (rnd() < (p.unpaid / 300) * (edge ? 1 + p.edgeBias : 1)) leave = "unpaid"
+      } else if (rnd() < (p.unplanned / 250) * drift * (edge ? 1 + p.edgeBias : 1)) leave = "unplanned"
+      else if (rnd() < (p.unpaid / 250) * (edge ? 1 + p.edgeBias : 1)) leave = "unpaid"
       if (leave) {
         if (leave !== "unpaid") {
           if (paid + 1 > PAID_LEAVES_PER_YEAR) leave = "unpaid"
@@ -204,10 +204,10 @@ function build(e: Employee): Day[] {
         continue
       }
 
-      const half = rnd() < p.half / 300 && paid + 0.5 <= PAID_LEAVES_PER_YEAR
+      const half = rnd() < p.half / 250 && paid + 0.5 <= PAID_LEAVES_PER_YEAR
       if (half) paid += 0.5
       const wfhPriv = privilegeOn(e.id, date, dow, "wfh")
-      const wfh = !half && rnd() < (wfhPriv ? 0.22 : p.wfh / 25)
+      const wfh = !half && rnd() < (wfhPriv ? 0.22 : p.wfh / 21)
 
       let lateP = p.late * drift
       // Ishita: school drop on Mon / Wed / Fri from November (she got a privilege for it on 20 Nov)
@@ -255,7 +255,7 @@ function build(e: Employee): Day[] {
         lateCovered: late && !!lp && (lp.limit === undefined || lateMin <= lp.limit),
         leftEarlyBy: leftEarlyBy > 10 ? leftEarlyBy : undefined,
         leftEarlyCovered: !!ep && (ep.limit === undefined || leftEarlyBy <= ep.limit),
-        missedPunch: rnd() < p.missed / 25,
+        missedPunch: rnd() < p.missed / 21,
       })
     }
   }
@@ -353,7 +353,7 @@ export function summarize(days: Day[]): Summary {
   const required = timed.reduce((a, d) => a + d.required, 0)
   const s: Omit<Summary, "score"> = {
     workingDays: work.length,
-    months: work.length / 25.5,
+    months: work.length / 21.5,
     present: count((d) => d.kind === "present" || d.kind === "wfh"),
     wfh: count((d) => d.kind === "wfh"),
     half,
@@ -454,7 +454,7 @@ export function insightsOf(id: string, s: Summary, p: Period): Insight[] {
   if (s.leftEarly >= 3 && big(s.leftEarly, 2)) out.push({ tone: "bad", text: `Left before ${fmtTime(SHIFT.end)} on ${s.leftEarly} days` })
   if (s.unplanned + s.unpaid >= 2 && big(s.unplanned + s.unpaid, 1))
     out.push({ tone: "bad", text: `${pl(s.unplanned + s.unpaid, "uninformed leave")} (told on the same day)${s.unpaid ? `, ${s.unpaid} unpaid` : ""}` })
-  if (s.nearOff >= 2) out.push({ tone: "bad", text: `${pl(s.nearOff, "uninformed leave")} fell right next to a Sunday or holiday` })
+  if (s.nearOff >= 2) out.push({ tone: "bad", text: `${pl(s.nearOff, "uninformed leave")} fell right next to a weekend or holiday` })
   if (s.breakDays && s.lunchOver / s.breakDays >= 0.2) out.push({ tone: "bad", text: `Breaks went over the free 60 min on ${s.lunchOver} days` })
   if (s.avgBreaks >= 5.5) out.push({ tone: "bad", text: `Frequent breaks: about ${Math.round(s.avgBreaks)} breaks a day` })
   else if (s.avgBreaks <= 3.2 && s.breakDays >= 5) out.push({ tone: "good", text: `Sits and works steadily: about ${Math.round(s.avgBreaks)} breaks a day` })
@@ -561,7 +561,7 @@ export function writeSummary(id: string, s: Summary, p: Period, rank?: { rank: n
     text: join([
       `Present on ${s.present} of ${s.workingDays} working days (${Math.round(s.attendancePct)}%).`,
       leaveText,
-      s.nearOff > 0 && `${pl(s.nearOff, "uninformed leave")} fell right next to a Sunday or holiday.`,
+      s.nearOff > 0 && `${pl(s.nearOff, "uninformed leave")} fell right next to a weekend or holiday.`,
       p.kind === "year"
         ? `Used ${s.paidUsed} of ${PAID_LEAVES_PER_YEAR} paid leaves${PAID_LEAVES_PER_YEAR - s.paidUsed > 0 ? `; ${PAID_LEAVES_PER_YEAR - s.paidUsed} left, they lapse on 31 Dec` : ", none left"}.`
         : `Paid leaves used: ${s.paidUsed} this month, ${used} of ${PAID_LEAVES_PER_YEAR} this year so far.`,

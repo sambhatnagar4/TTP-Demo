@@ -202,7 +202,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
         />
         <TileGroup
           title="Attendance and leaves"
-          note={`${PAID_LEAVES_PER_YEAR} paid leaves a year · Sunday, holidays off`}
+          note={`${PAID_LEAVES_PER_YEAR} paid leaves a year · Sat, Sun, holidays off`}
           tiles={[
             ["Present", `${s.present} of ${s.workingDays}`],
             ["Attendance", `${Math.round(s.attendancePct)}%`, s.attendancePct >= 95 ? good : s.attendancePct < 85 ? bad : ""],
@@ -210,7 +210,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
             ["Uninformed leaves", dd(s.unplanned), s.unplanned >= 2 ? bad : ""],
             ["Unpaid leaves", dd(s.unpaid), s.unpaid ? bad : ""],
             ["Half days", dd(s.half)],
-            ["Uninformed next to Sunday/holiday", dd(s.nearOff), s.nearOff >= 2 ? bad : ""],
+            ["Uninformed next to weekend/holiday", dd(s.nearOff), s.nearOff >= 2 ? bad : ""],
             ["Paid leaves used", period.kind === "year" ? `${s.paidUsed} of ${PAID_LEAVES_PER_YEAR}` : `${usedYear} of ${PAID_LEAVES_PER_YEAR}`],
             ["Work from home", dd(s.wfh)],
           ]}
@@ -323,7 +323,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
                         <td className="px-3 py-1.5">{d.breaks ?? ""}</td>
                         <td className={cn("px-3 py-1.5", (d.breakMin ?? 0) > SHIFT.freeBreak && bad)}>{d.breakMin !== undefined ? `${d.breakMin} min` : ""}</td>
                         <td className="px-3 py-1.5 text-xs text-muted-foreground">
-                          {[d.missedPunch && "Missed punch", d.leftEarlyBy && !d.leftEarlyCovered && `Left ${d.leftEarlyBy} min early`, d.nearOff && "Next to Sunday/holiday"].filter(Boolean).join(" · ")}
+                          {[d.missedPunch && "Missed punch", d.leftEarlyBy && !d.leftEarlyCovered && `Left ${d.leftEarlyBy} min early`, d.nearOff && "Next to weekend/holiday"].filter(Boolean).join(" · ")}
                         </td>
                       </tr>
                     )

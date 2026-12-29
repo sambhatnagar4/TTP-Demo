@@ -41,7 +41,7 @@ export const summaryColumns: [string, (s: Summary) => Cell][] = [
   ["Uninformed leaves", (s) => s.unplanned],
   ["Unpaid leaves", (s) => s.unpaid],
   ["Half days", (s) => s.half],
-  ["Uninformed leaves next to Sunday/holiday", (s) => s.nearOff],
+  ["Uninformed leaves next to weekend/holiday", (s) => s.nearOff],
   ["Paid leaves used", (s) => s.paidUsed],
   ["On time days (in by 10:30 AM)", (s) => s.onTime],
   ["Late days (after 10:30 AM)", (s) => s.late],
@@ -70,7 +70,7 @@ const header = (title: string, p: Period, extra: string[] = []): Cell[][] => [
   ["Total Time Pay - " + title],
   ["Period", periodLabel(p)],
   ...extra.map((e) => e.split("|")),
-  ["Rules", `Shift ${fmtTime(SHIFT.start)} - ${fmtTime(SHIFT.end)}, late after ${fmtTime(SHIFT.start)} (no grace time), 60 min free lunch/breaks, ${fmtHrs(SHIFT.required)} of work a day (half day ${fmtHrs(HALF_REQUIRED)}), ${PAID_LEAVES_PER_YEAR} paid leaves a year, Sunday and holidays off`],
+  ["Rules", `Shift ${fmtTime(SHIFT.start)} - ${fmtTime(SHIFT.end)}, late after ${fmtTime(SHIFT.start)} (no grace time), 60 min free lunch/breaks, ${fmtHrs(SHIFT.required)} of work a day (half day ${fmtHrs(HALF_REQUIRED)}), ${PAID_LEAVES_PER_YEAR} paid leaves a year, Saturday, Sunday and holidays off (5-day week)`],
   ["Score", "Punctuality 30 + Work hours 30 + Attendance 25 + Breaks & discipline 15. A 85+, B 70+, C 55+, D below 55"],
   ["Note", "Demo report with made-up data"],
   [],
@@ -137,12 +137,12 @@ export function employeeReport(id: string, p: Period) {
     const dn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     for (const d of attendance[id].filter((x) => x.m === p.m && x.date <= TODAY)) {
       const status =
-        d.kind === "off" ? "Sunday" : d.kind === "holiday" ? `Holiday: ${d.holiday}` : d.kind === "leave" ? { planned: "Informed leave", unplanned: "Uninformed leave", unpaid: "Unpaid leave" }[d.leave!] : d.kind === "half" ? "Half day" : d.kind === "wfh" ? "Work from home" : "Present"
+        d.kind === "off" ? (d.dow === 6 ? "Saturday" : "Sunday") : d.kind === "holiday" ? `Holiday: ${d.holiday}` : d.kind === "leave" ? { planned: "Informed leave", unplanned: "Uninformed leave", unpaid: "Unpaid leave" }[d.leave!] : d.kind === "half" ? "Half day" : d.kind === "wfh" ? "Work from home" : "Present"
       const notes = [
         d.lateCovered && "Late covered by privilege",
         d.leftEarlyBy && !d.leftEarlyCovered && `Left ${d.leftEarlyBy} min early`,
         d.missedPunch && "Missed punch, fixed later",
-        d.nearOff && "Next to Sunday/holiday",
+        d.nearOff && "Next to weekend/holiday",
       ]
         .filter(Boolean)
         .join("; ")
