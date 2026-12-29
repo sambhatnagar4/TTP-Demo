@@ -49,7 +49,7 @@ function TileGroup({ title, note, tiles }: { title: string; note?: string; tiles
 const dd = (n: number) => `${n} ${n === 1 ? "day" : "days"}`
 const bad = "text-danger"
 const good = "text-success"
-const dash = "–"
+const times = (n: number) => `${n} ${n === 1 ? "time" : "times"}`
 
 export function TrendTag({ diff, vs }: { diff: number; vs?: string }) {
   if (diff === 0) return <span className="text-xs text-muted-foreground">No change{vs ? ` ${vs}` : ""}</span>
@@ -171,12 +171,12 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
           note={`Shift ${fmtTime(SHIFT.start)}–${fmtTime(SHIFT.end)} · late after ${fmtTime(SHIFT.start)}`}
           tiles={[
             [`On time (by ${shortTime(SHIFT.start)})`, `${s.onTime} of ${s.timed}`, s.onTime / t >= 0.85 ? good : ""],
-            [`Late (after ${shortTime(SHIFT.start)})`, s.late || dash, s.late / t >= 0.15 ? bad : ""],
-            ["Average late by", s.late ? `${Math.round(s.avgLateMin)} min` : dash],
+            [`Late (after ${shortTime(SHIFT.start)})`, dd(s.late), s.late / t >= 0.15 ? bad : s.late === 0 ? good : ""],
+            ["Average late by", s.late ? `${Math.round(s.avgLateMin)} min` : "Never late", s.late ? "" : good],
             ["Average in", fmtTime(s.avgIn)],
             ["Average out", fmtTime(s.avgOut)],
-            ["Longest late streak", s.lateStreak ? dd(s.lateStreak) : dash, s.lateStreak >= 3 ? bad : ""],
-            ["Late, privilege", s.lateCovered || dash],
+            ["Longest late streak", dd(s.lateStreak), s.lateStreak >= 3 ? bad : ""],
+            ["Late, allowed by privilege", s.lateCovered ? dd(s.lateCovered) : "None"],
           ]}
         />
         <TileGroup
@@ -185,11 +185,11 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
           tiles={[
             ["Hours needed", fmtHrs(s.required)],
             ["Hours worked", fmtHrs(s.worked)],
-            ["Short hours", s.shortMin ? fmtHrs(s.shortMin) : dash, s.shortMin >= 180 * Math.max(0.5, s.months) ? bad : ""],
-            ["Extra hours", s.extraMin ? fmtHrs(s.extraMin) : dash, s.extraMin >= 600 * Math.max(0.5, s.months) ? good : ""],
-            ["Extra days", s.extraDays || dash],
+            ["Short hours", fmtHrs(s.shortMin), s.shortMin >= 180 * Math.max(0.5, s.months) ? bad : ""],
+            ["Extra hours", fmtHrs(s.extraMin), s.extraMin >= 600 * Math.max(0.5, s.months) ? good : ""],
+            ["Extra days", dd(s.extraDays)],
             ["Average a day", fmtHrs(s.avgNet)],
-            ["Left early", s.leftEarly ? dd(s.leftEarly) : dash, s.leftEarly >= 3 ? bad : ""],
+            ["Left early", dd(s.leftEarly), s.leftEarly >= 3 ? bad : s.leftEarly === 0 ? good : ""],
           ]}
         />
         <TileGroup
@@ -200,10 +200,10 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
             ["Breaks a day", s.avgBreaks.toFixed(1), s.avgBreaks >= 5.5 ? bad : ""],
             ["Break time a day", `${Math.round(s.avgBreakMin)} min`],
             ["Longest break", `${s.longestBreak} min`],
-            ["Under 40 min (worked in lunch)", s.lunchSkipped ? dd(s.lunchSkipped) : dash, s.lunchSkipped / bd >= 0.4 ? good : ""],
+            ["Under 40 min (worked in lunch)", dd(s.lunchSkipped), s.lunchSkipped / bd >= 0.4 ? good : ""],
             ["Within 60 min", dd(s.breakDays - s.lunchSkipped - s.lunchOver)],
-            ["Over 60 min", s.lunchOver ? dd(s.lunchOver) : dash, s.lunchOver / bd >= 0.2 ? bad : ""],
-            ["Missed punches", s.missed || dash, s.missed >= 3 ? bad : ""],
+            ["Over 60 min", dd(s.lunchOver), s.lunchOver / bd >= 0.2 ? bad : ""],
+            ["Missed punches", times(s.missed), s.missed >= 3 ? bad : ""],
           ]}
         />
         <TileGroup
@@ -212,13 +212,13 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
           tiles={[
             ["Present", `${s.present} of ${s.workingDays}`],
             ["Attendance", `${Math.round(s.attendancePct)}%`, s.attendancePct >= 95 ? good : s.attendancePct < 85 ? bad : ""],
-            ["Planned leaves", s.planned || dash],
-            ["Unplanned leaves", s.unplanned || dash, s.unplanned >= 2 ? bad : ""],
-            ["Unpaid leaves", s.unpaid || dash, s.unpaid ? bad : ""],
-            ["Half days", s.half || dash],
-            ["Next to Sunday/holiday", s.nearOff || dash, s.nearOff >= 2 ? bad : ""],
+            ["Planned leaves", dd(s.planned)],
+            ["Unplanned leaves", dd(s.unplanned), s.unplanned >= 2 ? bad : ""],
+            ["Unpaid leaves", dd(s.unpaid), s.unpaid ? bad : ""],
+            ["Half days", dd(s.half)],
+            ["Unplanned next to Sunday/holiday", dd(s.nearOff), s.nearOff >= 2 ? bad : ""],
             ["Paid leaves used", period.kind === "year" ? `${s.paidUsed} of ${PAID_LEAVES_PER_YEAR}` : `${usedYear} of ${PAID_LEAVES_PER_YEAR}`],
-            ["Work from home", s.wfh ? dd(s.wfh) : dash],
+            ["Work from home", dd(s.wfh)],
           ]}
         />
       </div>
