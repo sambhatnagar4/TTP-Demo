@@ -199,3 +199,36 @@
     font-size: 0.8125rem;
   }
 }
+
+/* report print / save as PDF */
+.print-only {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-full {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .rounded-xl {
+    break-inside: avoid;
+  }
+}

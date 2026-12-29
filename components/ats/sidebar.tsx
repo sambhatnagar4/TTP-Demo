@@ -22,7 +22,7 @@ const nav = [
   { label: "Privileges", icon: ShieldCheck, href: "/privileges", isNew: true },
   { label: "Payroll", icon: Wallet },
   { label: "Resume", icon: FileUser, href: "/resume" },
-  { label: "Reports", icon: BarChart3 },
+  { label: "Reports", icon: BarChart3, href: "/reports", isNew: true },
 ]
 
 export function Sidebar() {
