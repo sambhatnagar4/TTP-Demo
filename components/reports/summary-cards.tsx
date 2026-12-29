@@ -189,7 +189,7 @@ export function SummaryCards({
           <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
             <div className="rounded-lg bg-danger-muted/60 px-2 py-1.5">
               <p className="whitespace-nowrap text-sm text-danger">{fmtHrs(sum((s) => s.shortMin))}</p>
-              <p className="text-muted-foreground">short · {sum((s) => s.shortDays)} days</p>
+              <p className="text-muted-foreground">short in total</p>
             </div>
             <div className="rounded-lg bg-info-muted px-2 py-1.5">
               <p className="whitespace-nowrap text-sm text-primary">{fmtHrs(sum((s) => s.extraMin))}</p>

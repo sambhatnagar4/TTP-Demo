@@ -121,17 +121,17 @@ type Profile = {
 }
 
 const profiles: Record<string, Profile> = {
-  CT1021: { late: 0.04, lateMin: 10, early: 0.4, stay: 45, leaveEarly: 0.01, breaks: 3, breakMin: 48, planned: 11, unplanned: 1.5, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.2 },
-  CT1150: { late: 0.09, lateMin: 14, early: 0.22, stay: 22, leaveEarly: 0.03, breaks: 3.4, breakMin: 55, planned: 13, unplanned: 3, unpaid: 0, half: 2, edgeBias: 0, wfh: 0.5, missed: 0.4 },
-  CT1002: { late: 0.03, lateMin: 10, early: 0.55, stay: 12, leaveEarly: 0.02, breaks: 3, breakMin: 52, planned: 14, unplanned: 1, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.1 },
-  CT1304: { late: 0.28, lateMin: 22, early: 0.05, stay: 62, leaveEarly: 0.02, breaks: 4, breakMin: 58, planned: 10, unplanned: 3, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 1.6 },
-  CT1388: { late: 0.12, lateMin: 14, early: 0.1, stay: 32, leaveEarly: 0.02, breaks: 2, breakMin: 34, planned: 8, unplanned: 2, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.3, drift: 0.4 },
-  CT1412: { late: 0.2, lateMin: 16, early: 0.05, stay: -2, leaveEarly: 0.12, breaks: 7, breakMin: 84, planned: 12, unplanned: 6, unpaid: 1, half: 4, edgeBias: 0.8, wfh: 0, missed: 1 },
-  CT1455: { late: 0.07, lateMin: 12, early: 0.15, stay: 15, leaveEarly: 0.03, breaks: 3.5, breakMin: 57, planned: 16, unplanned: 2, unpaid: 0, half: 2, edgeBias: 0, wfh: 0, missed: 0.3 },
-  CT1501: { late: 0.42, lateMin: 38, early: 0.02, stay: 78, leaveEarly: 0.01, breaks: 3, breakMin: 50, planned: 8, unplanned: 3, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.5 },
-  CT1520: { late: 0.15, lateMin: 15, early: 0.08, stay: 4, leaveEarly: 0.08, breaks: 4.6, breakMin: 70, planned: 10, unplanned: 8, unpaid: 2, half: 3, edgeBias: 2.5, wfh: 1, missed: 0.8, drift: -0.5 },
-  CT1544: { late: 0.33, lateMin: 20, early: 0.03, stay: -6, leaveEarly: 0.14, breaks: 6, breakMin: 78, planned: 10, unplanned: 6, unpaid: 1, half: 3, edgeBias: 1.5, wfh: 0, missed: 1.2, drift: 0.6 },
-  CT1560: { late: 0.11, lateMin: 14, early: 0.1, stay: 10, leaveEarly: 0.04, breaks: 4, breakMin: 62, planned: 14, unplanned: 4, unpaid: 0, half: 2, edgeBias: 0, wfh: 1.5, missed: 0.5 },
+  CT1021: { late: 0.04, lateMin: 10, early: 0.4, stay: 30, leaveEarly: 0.01, breaks: 3, breakMin: 48, planned: 11, unplanned: 1.5, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.2 },
+  CT1150: { late: 0.09, lateMin: 14, early: 0.22, stay: 8, leaveEarly: 0.03, breaks: 3.4, breakMin: 55, planned: 13, unplanned: 3, unpaid: 0, half: 2, edgeBias: 0, wfh: 0.5, missed: 0.4 },
+  CT1002: { late: 0.03, lateMin: 10, early: 0.55, stay: 3, leaveEarly: 0.02, breaks: 3, breakMin: 52, planned: 14, unplanned: 1, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.1 },
+  CT1304: { late: 0.28, lateMin: 22, early: 0.05, stay: 18, leaveEarly: 0.02, breaks: 4, breakMin: 58, planned: 10, unplanned: 3, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 1.6 },
+  CT1388: { late: 0.12, lateMin: 14, early: 0.1, stay: 12, leaveEarly: 0.02, breaks: 2, breakMin: 34, planned: 8, unplanned: 2, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.3, drift: 0.4 },
+  CT1412: { late: 0.2, lateMin: 16, early: 0.05, stay: -8, leaveEarly: 0.12, breaks: 7, breakMin: 84, planned: 12, unplanned: 6, unpaid: 1, half: 4, edgeBias: 0.8, wfh: 0, missed: 1 },
+  CT1455: { late: 0.07, lateMin: 12, early: 0.15, stay: 4, leaveEarly: 0.03, breaks: 3.5, breakMin: 57, planned: 16, unplanned: 2, unpaid: 0, half: 2, edgeBias: 0, wfh: 0, missed: 0.3 },
+  CT1501: { late: 0.42, lateMin: 38, early: 0.02, stay: 35, leaveEarly: 0.01, breaks: 3, breakMin: 50, planned: 8, unplanned: 3, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.5 },
+  CT1520: { late: 0.15, lateMin: 15, early: 0.08, stay: -2, leaveEarly: 0.08, breaks: 4.6, breakMin: 70, planned: 10, unplanned: 8, unpaid: 2, half: 3, edgeBias: 2.5, wfh: 1, missed: 0.8, drift: -0.5 },
+  CT1544: { late: 0.33, lateMin: 20, early: 0.03, stay: -10, leaveEarly: 0.14, breaks: 6, breakMin: 78, planned: 10, unplanned: 6, unpaid: 1, half: 3, edgeBias: 1.5, wfh: 0, missed: 1.2, drift: 0.6 },
+  CT1560: { late: 0.11, lateMin: 14, early: 0.1, stay: 2, leaveEarly: 0.04, breaks: 4, breakMin: 62, planned: 14, unplanned: 4, unpaid: 0, half: 2, edgeBias: 0, wfh: 1.5, missed: 0.5 },
 }
 
 /** people in the report (the Director is not tracked) */
@@ -229,7 +229,11 @@ function build(e: Employee): Day[] {
       let outT: number
       if (half) outT = inT + HALF_REQUIRED + 25 + Math.round(gauss() * 12)
       else if (rnd() < p.leaveEarly * drift) outT = SHIFT.end - 15 - Math.round(rnd() * 75)
-      else outT = SHIFT.end + Math.round(p.stay + gauss() * 18 + lateMin * 0.5)
+      else {
+        const stay = p.stay + gauss() * 12 + lateMin * 0.3
+        // people who normally stay till 8 do not slip out a few minutes early
+        outT = SHIFT.end + Math.round(p.stay >= 0 ? Math.max(0, stay) : stay)
+      }
       outT = Math.max(outT, inT + 180)
 
       const late = lateMin > 0
@@ -294,17 +298,14 @@ export type Summary = {
   onTime: number
   late: number
   lateCovered: number
-  mondayLate: number
   lateStreak: number
   lateStreakEnd?: string
   avgLateMin: number
   avgIn: number
   avgOut: number
-  spread: number
   required: number
   worked: number
   shortMin: number
-  shortDays: number
   extraMin: number
   extraDays: number
   avgNet: number
@@ -344,10 +345,6 @@ export function summarize(days: Day[]): Summary {
       bestEnd = d.date
     }
   }
-  // coming in before 10:30 is never "unsteady": every on-time arrival counts as 10:30
-  const ins = timed.map((d) => Math.max(d.in!, SHIFT.start))
-  const mean = avg(ins)
-  const spread = Math.sqrt(avg(ins.map((x) => (x - mean) ** 2)))
   const longest = full.reduce<Day | null>((a, d) => (!a || d.longestBreak! > a.longestBreak! ? d : a), null)
 
   const half = count((d) => d.kind === "half")
@@ -372,17 +369,14 @@ export function summarize(days: Day[]): Summary {
     onTime: timed.filter((d) => d.in! <= SHIFT.start).length,
     late: late.length,
     lateCovered: timed.filter((d) => d.lateCovered).length,
-    mondayLate: late.filter((d) => d.dow === 1).length,
     lateStreak: best,
     lateStreakEnd: bestEnd,
     avgLateMin: avg(late.map((d) => d.lateBy!)),
     avgIn: avg(timed.map((d) => d.in!)),
     avgOut: avg(full.map((d) => d.out!)),
-    spread,
     required,
     worked: timed.reduce((a, d) => a + d.net!, 0),
     shortMin: timed.reduce((a, d) => a + Math.max(0, d.required - d.net!), 0),
-    shortDays: timed.filter((d) => d.net! < d.required - 15).length,
     extraMin: timed.reduce((a, d) => a + Math.max(0, d.net! - d.required), 0),
     extraDays: timed.filter((d) => d.net! > d.required + 30).length,
     avgNet: avg(full.map((d) => d.net!)),
@@ -404,9 +398,9 @@ function scoreOf(s: Omit<Summary, "score">): Score {
   const c = (x: number) => clamp(x, 0, 1)
   const t = Math.max(1, s.timed)
   const lateRate = s.late / t
-  const punctuality = 30 * c(1 - lateRate * 1.6 - Math.max(0, s.spread - 12) / 90 - (s.avgLateMin > 30 ? lateRate * 0.3 : 0))
+  const punctuality = 30 * c(1 - lateRate * 1.6 - (s.avgLateMin > 30 ? lateRate * 0.3 : 0))
   const req = Math.max(1, s.required)
-  const hours = 30 * c(1 - (s.shortMin / req) * 4 - (s.shortDays / t) * 0.25 + Math.min(0.08, s.extraMin / req))
+  const hours = 30 * c(1 - (s.shortMin / req) * 5 + Math.min(0.08, s.extraMin / req))
   const pen = (s.unplanned + s.unpaid * 2 + s.nearOff * 0.5 + s.half * 0.3) / Math.max(0.5, s.months)
   const attendance = 25 * c(1 - pen * 0.2)
   const bd = Math.max(1, s.breakDays)
@@ -452,16 +446,14 @@ export function insightsOf(id: string, s: Summary, p: Period): Insight[] {
   if (s.late >= 3 && s.late / t >= 0.1)
     out.push({
       tone: "bad",
-      text: `Late ${s.late} times ${per}${s.mondayLate >= 2 && s.mondayLate / s.late >= 0.3 ? `, ${s.mondayLate} of them on Mondays` : ""} (avg ${Math.round(s.avgLateMin)} min late)`,
+      text: `Late ${s.late} times ${per} (avg ${Math.round(s.avgLateMin)} min late)`,
     })
   if (s.lateStreak >= 3) out.push({ tone: "bad", text: `Late ${s.lateStreak} working days in a row (till ${fmtDay(s.lateStreakEnd!)})` })
   if (s.lateCovered) out.push({ tone: "info", text: `${pl(s.lateCovered, "late arrival")} covered by an approved privilege, not counted as late` })
   if (s.onTime / t >= 0.85) out.push({ tone: "good", text: `On time on ${s.onTime} of ${s.timed} days (in by ${fmtTime(SHIFT.start)})` })
-  if (s.spread <= 9 && s.timed >= 5) out.push({ tone: "good", text: `Very steady arrival time (within about ±${Math.round(s.spread)} min every day)` })
-  if (s.spread >= 22) out.push({ tone: "bad", text: `Arrival time changes a lot from day to day (±${Math.round(s.spread)} min)` })
   if (big(s.extraMin, 600)) out.push({ tone: "good", text: `Worked ${fmtHrs(s.extraMin)} more than required ${per}` })
-  if (s.shortDays >= 3 && big(s.shortDays, 3)) out.push({ tone: "bad", text: `Short hours on ${s.shortDays} days, ${fmtHrs(s.shortMin)} less in total` })
-  if (s.leftEarly >= 3 && big(s.leftEarly, 2)) out.push({ tone: "bad", text: `Left before ${fmtTime(SHIFT.end)} on ${s.leftEarly} days without permission` })
+  if (big(s.shortMin, 180)) out.push({ tone: "bad", text: `Worked ${fmtHrs(s.shortMin)} less than needed ${per}` })
+  if (s.leftEarly >= 3 && big(s.leftEarly, 2)) out.push({ tone: "bad", text: `Left before ${fmtTime(SHIFT.end)} on ${s.leftEarly} days` })
   if (s.unplanned + s.unpaid >= 2 && big(s.unplanned + s.unpaid, 1))
     out.push({ tone: "bad", text: `${pl(s.unplanned + s.unpaid, "unplanned leave")} (told on the same day)${s.unpaid ? `, ${s.unpaid} unpaid` : ""}` })
   if (s.nearOff >= 2) out.push({ tone: "bad", text: `${pl(s.nearOff, "unplanned leave")} fell right next to a Sunday or holiday` })
@@ -518,16 +510,14 @@ export function writeSummary(id: string, s: Summary, p: Period, rank?: { rank: n
 
   /* punctuality */
   const lateRate = s.late / t
-  const steady = s.spread <= 10 ? "very steady" : s.spread >= 22 ? "irregular" : "fairly steady"
   const punct: SummaryPoint = {
     topic: "Punctuality",
     tone: lateRate >= 0.15 ? "bad" : lateRate <= 0.05 ? "good" : "info",
     text: join([
       `At work on ${days(s.timed)}: on time (in by ${fmtTime(SHIFT.start)}) on ${s.onTime}, ${s.lateCovered ? `, late but allowed by privilege on ${s.lateCovered}` : ""} and late (after ${fmtTime(SHIFT.start)}) on ${s.late}.`,
       s.late ? `Late by ${Math.round(s.avgLateMin)} min on average.` : "Was never late.",
-      s.mondayLate >= 2 && `${s.mondayLate} of the late days were Mondays.`,
       s.lateStreak >= 3 && `Was late ${s.lateStreak} working days in a row (till ${fmtDay(s.lateStreakEnd!)}).`,
-      `Usually comes in around ${fmtTime(s.avgIn)} and leaves around ${fmtTime(s.avgOut)}; arrival time is ${steady} (±${Math.round(s.spread)} min).`,
+      `Usually comes in around ${fmtTime(s.avgIn)} and leaves around ${fmtTime(s.avgOut)}.`,
     ]),
   }
   out.push(punct)
@@ -536,12 +526,12 @@ export function writeSummary(id: string, s: Summary, p: Period, rank?: { rank: n
   const shortShare = s.shortMin / Math.max(1, s.required)
   const hours: SummaryPoint = {
     topic: "Work hours",
-    tone: shortShare >= 0.03 || s.shortDays / t >= 0.2 ? "bad" : s.extraMin > s.shortMin * 3 && s.worked >= s.required ? "good" : "info",
+    tone: shortShare >= 0.03 ? "bad" : s.extraMin > s.shortMin * 3 && s.worked >= s.required ? "good" : "info",
     text: join([
       `Had to work ${fmtHrs(s.required)} and worked ${fmtHrs(s.worked)}, about ${fmtHrs(s.avgNet)} a day after breaks.`,
-      s.shortDays ? `Fell short of the ${fmtHrs(SHIFT.required)} needed on ${days(s.shortDays)} (${fmtHrs(s.shortMin)} less in total)` : `Never fell short of the ${fmtHrs(SHIFT.required)} needed`,
-      s.extraDays ? `and stayed extra on ${days(s.extraDays)} (${fmtHrs(s.extraMin)} more).` : "and did no real extra time.",
-      s.leftEarly > 0 && `Left before ${fmtTime(SHIFT.end)} without permission on ${days(s.leftEarly)}.`,
+      s.shortMin >= 15 ? `Short hours: ${fmtHrs(s.shortMin)} in total.` : "No short hours.",
+      s.extraDays ? `Extra hours: ${fmtHrs(s.extraMin)}, worked extra on ${days(s.extraDays)}.` : "No extra hours.",
+      s.leftEarly > 0 && `Left before ${fmtTime(SHIFT.end)} on ${days(s.leftEarly)}.`,
     ]),
   }
   out.push(hours)

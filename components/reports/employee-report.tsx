@@ -175,9 +175,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
             ["Average late by", s.late ? `${Math.round(s.avgLateMin)} min` : dash],
             ["Average in", fmtTime(s.avgIn)],
             ["Average out", fmtTime(s.avgOut)],
-            ["Arrival steadiness", `±${Math.round(s.spread)} min`, s.spread >= 22 ? bad : s.spread <= 10 ? good : ""],
             ["Longest late streak", s.lateStreak ? dd(s.lateStreak) : dash, s.lateStreak >= 3 ? bad : ""],
-            ["Late on Mondays", s.mondayLate || dash],
             ["Late, privilege", s.lateCovered || dash],
           ]}
         />
@@ -187,12 +185,11 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
           tiles={[
             ["Hours needed", fmtHrs(s.required)],
             ["Hours worked", fmtHrs(s.worked)],
-            ["Short hours", s.shortMin ? fmtHrs(s.shortMin) : dash, s.shortDays >= 3 ? bad : ""],
-            ["Short days", s.shortDays || dash, s.shortDays >= 3 ? bad : ""],
+            ["Short hours", s.shortMin ? fmtHrs(s.shortMin) : dash, s.shortMin >= 180 * Math.max(0.5, s.months) ? bad : ""],
             ["Extra hours", s.extraMin ? fmtHrs(s.extraMin) : dash, s.extraMin >= 600 * Math.max(0.5, s.months) ? good : ""],
             ["Extra days", s.extraDays || dash],
             ["Average a day", fmtHrs(s.avgNet)],
-            ["Left early, no permission", s.leftEarly ? dd(s.leftEarly) : dash, s.leftEarly >= 3 ? bad : ""],
+            ["Left early", s.leftEarly ? dd(s.leftEarly) : dash, s.leftEarly >= 3 ? bad : ""],
           ]}
         />
         <TileGroup
