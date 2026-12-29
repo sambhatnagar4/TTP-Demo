@@ -200,8 +200,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
             ["Average breaks a day", Math.round(s.avgBreaks), s.avgBreaks >= 5.5 ? bad : ""],
             ["Average break time a day", `${Math.round(s.avgBreakMin)} min`],
             ["Longest break", `${s.longestBreak} min`],
-            ["Under 40 min (worked in lunch)", dd(s.lunchSkipped), s.lunchSkipped / bd >= 0.4 ? good : ""],
-            ["40–60 min", dd(s.breakDays - s.lunchSkipped - s.lunchOver)],
+            ["Within 60 min", dd(s.breakDays - s.lunchOver), s.lunchOver === 0 ? good : ""],
             ["Over 60 min", dd(s.lunchOver), s.lunchOver / bd >= 0.2 ? bad : ""],
             ["Missed punches", times(s.missed), s.missed >= 3 ? bad : ""],
           ]}

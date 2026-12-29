@@ -314,7 +314,6 @@ export type Summary = {
   avgBreakMin: number
   longestBreak: number
   longestBreakOn?: string
-  lunchSkipped: number
   lunchOver: number
   leftEarly: number
   leftEarlyCovered: number
@@ -385,7 +384,6 @@ export function summarize(days: Day[]): Summary {
     avgBreakMin: avg(full.map((d) => d.breakMin!)),
     longestBreak: longest?.longestBreak ?? 0,
     longestBreakOn: longest?.date,
-    lunchSkipped: full.filter((d) => d.breakMin! < 40).length,
     lunchOver: full.filter((d) => d.breakMin! > SHIFT.freeBreak).length,
     leftEarly: timed.filter((d) => d.leftEarlyBy && !d.leftEarlyCovered).length,
     leftEarlyCovered: timed.filter((d) => d.leftEarlyCovered).length,
@@ -457,7 +455,6 @@ export function insightsOf(id: string, s: Summary, p: Period): Insight[] {
   if (s.unplanned + s.unpaid >= 2 && big(s.unplanned + s.unpaid, 1))
     out.push({ tone: "bad", text: `${pl(s.unplanned + s.unpaid, "unplanned leave")} (told on the same day)${s.unpaid ? `, ${s.unpaid} unpaid` : ""}` })
   if (s.nearOff >= 2) out.push({ tone: "bad", text: `${pl(s.nearOff, "unplanned leave")} fell right next to a Sunday or holiday` })
-  if (s.breakDays && s.lunchSkipped / s.breakDays >= 0.4) out.push({ tone: "good", text: `Often works through lunch: used less than 40 min of breaks on ${s.lunchSkipped} days` })
   if (s.breakDays && s.lunchOver / s.breakDays >= 0.2) out.push({ tone: "bad", text: `Breaks went over the free 60 min on ${s.lunchOver} days` })
   if (s.avgBreaks >= 5.5) out.push({ tone: "bad", text: `Frequent breaks: about ${Math.round(s.avgBreaks)} breaks a day` })
   else if (s.avgBreaks <= 3.2 && s.breakDays >= 5) out.push({ tone: "good", text: `Sits and works steadily: about ${Math.round(s.avgBreaks)} breaks a day` })
@@ -539,11 +536,11 @@ export function writeSummary(id: string, s: Summary, p: Period, rank?: { rank: n
   /* breaks and lunch */
   const breaks: SummaryPoint = {
     topic: "Breaks and lunch",
-    tone: s.lunchOver / bd >= 0.2 || s.avgBreaks >= 5.5 ? "bad" : s.lunchSkipped / bd >= 0.4 || s.avgBreaks <= 3.2 ? "good" : "info",
+    tone: s.lunchOver / bd >= 0.2 || s.avgBreaks >= 5.5 ? "bad" : s.avgBreaks <= 3.2 ? "good" : "info",
     text: join([
       `Takes about ${Math.round(s.avgBreaks)} breaks a day, ${Math.round(s.avgBreakMin)} min in total, ${s.avgBreakMin <= SHIFT.freeBreak ? "within" : "more than"} the free 60 min.`,
       s.avgBreaks >= 5.5 ? "Gets up often, so work is broken into small pieces." : s.avgBreaks <= 3.2 ? "Sits and works steadily with few breaks." : "",
-      s.lunchSkipped > 0 && `Worked through lunch (under 40 min of breaks) on ${days(s.lunchSkipped)}.`,
+      s.breakDays - s.lunchOver > 0 && `Stayed within the free 60 min on ${days(s.breakDays - s.lunchOver)}.`,
       s.lunchOver > 0 ? `Went over 60 min on ${days(s.lunchOver)}; longest single break ${s.longestBreak} min.` : "Never went over 60 min.",
     ]),
   }

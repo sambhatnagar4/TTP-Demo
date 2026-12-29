@@ -228,9 +228,8 @@ export function SummaryCards({
           </p>
           <Split
             parts={[
-              { n: sum((s) => s.lunchSkipped), cls: "bg-success", label: "Under 40 min" },
-              { n: sum((s) => s.breakDays - s.lunchSkipped - s.lunchOver), cls: "bg-primary/50", label: "40–60 min" },
-              { n: sum((s) => s.lunchOver), cls: "bg-danger", label: "Over 60" },
+              { n: sum((s) => s.breakDays - s.lunchOver), cls: "bg-success", label: "Within 60 min" },
+              { n: sum((s) => s.lunchOver), cls: "bg-danger", label: "Over 60 min" },
             ]}
           />
           <Most label="Most over 60 min" r={top(rows, (s) => s.lunchOver)} value={dd(top(rows, (s) => s.lunchOver)?.s.lunchOver ?? 0)} onOpen={onOpen} />
