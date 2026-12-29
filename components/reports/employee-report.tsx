@@ -46,6 +46,7 @@ function TileGroup({ title, note, tiles }: { title: string; note?: string; tiles
   )
 }
 
+const dd = (n: number) => `${n} ${n === 1 ? "day" : "days"}`
 const bad = "text-danger"
 const good = "text-success"
 const dash = "–"
@@ -167,16 +168,15 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
       <div className="p-cols-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <TileGroup
           title="Punctuality"
-          note={`Shift ${fmtTime(SHIFT.start)}–${fmtTime(SHIFT.end)} · late after ${SHIFT.grace} min`}
+          note={`Shift ${fmtTime(SHIFT.start)}–${fmtTime(SHIFT.end)} · late after ${fmtTime(SHIFT.start)}`}
           tiles={[
-            ["On time", `${s.onTime} of ${s.timed}`],
-            ["Came early", s.early, s.early ? good : ""],
-            ["Late", s.late, s.late / t >= 0.15 ? bad : ""],
+            [`On time (by ${shortTime(SHIFT.start)})`, `${s.onTime} of ${s.timed}`, s.onTime / t >= 0.85 ? good : ""],
+            [`Late (after ${shortTime(SHIFT.start)})`, s.late || dash, s.late / t >= 0.15 ? bad : ""],
             ["Average late by", s.late ? `${Math.round(s.avgLateMin)} min` : dash],
             ["Average in", fmtTime(s.avgIn)],
             ["Average out", fmtTime(s.avgOut)],
             ["Arrival steadiness", `±${Math.round(s.spread)} min`, s.spread >= 22 ? bad : s.spread <= 10 ? good : ""],
-            ["Longest late streak", s.lateStreak ? `${s.lateStreak} days` : dash, s.lateStreak >= 3 ? bad : ""],
+            ["Longest late streak", s.lateStreak ? dd(s.lateStreak) : dash, s.lateStreak >= 3 ? bad : ""],
             ["Late on Mondays", s.mondayLate || dash],
             ["Late, privilege", s.lateCovered || dash],
           ]}
@@ -192,7 +192,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
             ["Extra hours", s.extraMin ? fmtHrs(s.extraMin) : dash, s.extraMin >= 600 * Math.max(0.5, s.months) ? good : ""],
             ["Extra days", s.extraDays || dash],
             ["Average a day", fmtHrs(s.avgNet)],
-            ["Left early, no permission", s.leftEarly ? `${s.leftEarly} days` : dash, s.leftEarly >= 3 ? bad : ""],
+            ["Left early, no permission", s.leftEarly ? dd(s.leftEarly) : dash, s.leftEarly >= 3 ? bad : ""],
           ]}
         />
         <TileGroup
@@ -203,9 +203,9 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
             ["Breaks a day", s.avgBreaks.toFixed(1), s.avgBreaks >= 5.5 ? bad : ""],
             ["Break time a day", `${Math.round(s.avgBreakMin)} min`],
             ["Longest break", `${s.longestBreak} min`],
-            ["Under 40 min (worked in lunch)", s.lunchSkipped ? `${s.lunchSkipped} days` : dash, s.lunchSkipped / bd >= 0.4 ? good : ""],
-            ["Within 60 min", `${s.breakDays - s.lunchSkipped - s.lunchOver} days`],
-            ["Over 60 min", s.lunchOver ? `${s.lunchOver} days` : dash, s.lunchOver / bd >= 0.2 ? bad : ""],
+            ["Under 40 min (worked in lunch)", s.lunchSkipped ? dd(s.lunchSkipped) : dash, s.lunchSkipped / bd >= 0.4 ? good : ""],
+            ["Within 60 min", dd(s.breakDays - s.lunchSkipped - s.lunchOver)],
+            ["Over 60 min", s.lunchOver ? dd(s.lunchOver) : dash, s.lunchOver / bd >= 0.2 ? bad : ""],
             ["Missed punches", s.missed || dash, s.missed >= 3 ? bad : ""],
           ]}
         />
@@ -221,7 +221,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
             ["Half days", s.half || dash],
             ["Next to Sunday/holiday", s.nearOff || dash, s.nearOff >= 2 ? bad : ""],
             ["Paid leaves used", period.kind === "year" ? `${s.paidUsed} of ${PAID_LEAVES_PER_YEAR}` : `${usedYear} of ${PAID_LEAVES_PER_YEAR}`],
-            ["Work from home", s.wfh ? `${s.wfh} days` : dash],
+            ["Work from home", s.wfh ? dd(s.wfh) : dash],
           ]}
         />
       </div>
@@ -240,19 +240,19 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
               refs={[{ value: 85, label: "A from 85" }]}
             />
           </ChartCard>
-          <ChartCard title="Average arrival time by month" note={`Late after ${fmtTime(SHIFT.start + SHIFT.grace)}`}>
+          <ChartCard title="Average arrival time by month" note={`Late after ${fmtTime(SHIFT.start)}`}>
             <DotChart
               points={months.map(({ m, s }) => ({
                 label: monthShort[m],
                 value: s.timed ? s.avgIn : null,
-                fill: s.avgIn > SHIFT.start + SHIFT.grace ? "fill-warning" : "fill-success",
+                fill: s.avgIn > SHIFT.start ? "fill-warning" : "fill-success",
                 title: `${monthShort[m]}: average in ${fmtTime(s.avgIn)}, late ${s.late} days`,
               }))}
               min={SHIFT.start - 30}
               max={SHIFT.start + 60}
               step={15}
               yFmt={shortTime}
-              refs={[{ value: SHIFT.start + SHIFT.grace, label: "" }]}
+              refs={[{ value: SHIFT.start, label: "" }]}
             />
           </ChartCard>
         </div>
@@ -266,7 +266,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
             <table className="mt-2 w-full">
               <thead className="bg-[#f0f3f8]">
                 <tr>
-                  {["Month", "Score", "On time", "Early", "Late", "Short hrs", "Extra hrs", "Leaves", "Unplanned", "Breaks/day", "Over 60 min"].map((h) => (
+                  {["Month", "Score", "On time", "Late", "Short hrs", "Extra hrs", "Leaves", "Unplanned", "Breaks/day", "Over 60 min"].map((h) => (
                     <th key={h} className="whitespace-nowrap px-3 py-2 text-left text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                       {h}
                     </th>
@@ -281,7 +281,6 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
                       {s.score.total} <GradeChip grade={s.score.grade} className="ml-1" />
                     </td>
                     <td className="px-3 py-1.5">{s.onTime}</td>
-                    <td className="px-3 py-1.5">{s.early}</td>
                     <td className={cn("px-3 py-1.5", s.late >= 5 && bad)}>{s.late}</td>
                     <td className="px-3 py-1.5">{fmtHrs(s.shortMin)}</td>
                     <td className="px-3 py-1.5">{fmtHrs(s.extraMin)}</td>

@@ -43,9 +43,8 @@ export const summaryColumns: [string, (s: Summary) => Cell][] = [
   ["Half days", (s) => s.half],
   ["Unplanned leaves next to Sunday/holiday", (s) => s.nearOff],
   ["Paid leaves used", (s) => s.paidUsed],
-  ["On time days", (s) => s.onTime],
-  ["Early arrival days", (s) => s.early],
-  ["Late days", (s) => s.late],
+  ["On time days (in by 10:30 AM)", (s) => s.onTime],
+  ["Late days (after 10:30 AM)", (s) => s.late],
   ["Late covered by privilege", (s) => s.lateCovered],
   ["Late on Mondays", (s) => s.mondayLate],
   ["Longest late streak (days)", (s) => s.lateStreak],
@@ -74,7 +73,7 @@ const header = (title: string, p: Period, extra: string[] = []): Cell[][] => [
   ["Total Time Pay - " + title],
   ["Period", periodLabel(p)],
   ...extra.map((e) => e.split("|")),
-  ["Rules", `Shift ${fmtTime(SHIFT.start)} - ${fmtTime(SHIFT.end)}, ${SHIFT.grace} min grace, 60 min free lunch/breaks, ${fmtHrs(SHIFT.required)} of work a day (half day ${fmtHrs(HALF_REQUIRED)}), 18 paid leaves a year, Sunday and holidays off`],
+  ["Rules", `Shift ${fmtTime(SHIFT.start)} - ${fmtTime(SHIFT.end)}, late after ${fmtTime(SHIFT.start)} (no grace time), 60 min free lunch/breaks, ${fmtHrs(SHIFT.required)} of work a day (half day ${fmtHrs(HALF_REQUIRED)}), 18 paid leaves a year, Sunday and holidays off`],
   ["Score", "Punctuality 30 + Work hours 30 + Attendance 25 + Breaks & discipline 15. A 85+, B 70+, C 55+, D below 55"],
   ["Note", "Demo report with made-up data"],
   [],
@@ -143,7 +142,6 @@ export function employeeReport(id: string, p: Period) {
       const status =
         d.kind === "off" ? "Sunday" : d.kind === "holiday" ? `Holiday: ${d.holiday}` : d.kind === "leave" ? `${d.leave![0].toUpperCase()}${d.leave!.slice(1)} leave` : d.kind === "half" ? "Half day" : d.kind === "wfh" ? "Work from home" : "Present"
       const notes = [
-        d.early && "Came early",
         d.lateCovered && "Late covered by privilege",
         d.leftEarlyBy && !d.leftEarlyCovered && `Left ${d.leftEarlyBy} min early`,
         d.missedPunch && "Missed punch, fixed later",

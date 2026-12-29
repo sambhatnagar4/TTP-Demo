@@ -2,13 +2,14 @@
 
 import { cn } from "@/lib/utils"
 import type { Employee } from "@/lib/privileges-data"
-import { SHIFT, fmtHrs, gradeOf, insightsOf, type Grade, type Period, type Summary } from "@/lib/attendance-data"
+import { SHIFT, fmtHrs, fmtTime, gradeOf, insightsOf, type Grade, type Period, type Summary } from "@/lib/attendance-data"
 import { Avatar } from "@/components/privileges/ui"
 import { GradeChip } from "./charts"
 
 type R = { e: Employee; s: Summary }
 
 const gradeBg: Record<Grade, string> = { A: "bg-success", B: "bg-primary", C: "bg-warning", D: "bg-danger" }
+const dd = (n: number) => `${n} ${n === 1 ? "day" : "days"}`
 const grades: Grade[] = ["A", "B", "C", "D"]
 
 function Card({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
@@ -83,9 +84,9 @@ export function SummaryCards({
   const worst = ranked.slice(-3).reverse().filter((r) => !best.includes(r))
 
   const timed = sum((s) => s.timed)
-  const early = sum((s) => s.early)
+  const covered = sum((s) => s.lateCovered)
   const late = sum((s) => s.late)
-  const onTime = timed - early - late
+  const onTime = sum((s) => s.onTime)
   const work = sum((s) => s.workingDays)
   const attended = sum((s) => s.present + s.half / 2)
   const breakDays = sum((s) => s.breakDays)
@@ -169,16 +170,16 @@ export function SummaryCards({
       <div className="p-cols-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card title="Punctuality">
           <p className="mt-1 text-xl text-foreground">
-            {timed ? Math.round(((timed - late) / timed) * 100) : 0}% <span className="text-xs text-muted-foreground">came on time</span>
+            {timed ? Math.round((onTime / timed) * 100) : 0}% <span className="text-xs text-muted-foreground">came in by {fmtTime(SHIFT.start)}</span>
           </p>
           <Split
             parts={[
-              { n: early, cls: "bg-primary", label: "Early" },
               { n: onTime, cls: "bg-success", label: "On time" },
+              { n: covered, cls: "bg-info/60", label: "Late, privilege" },
               { n: late, cls: "bg-warning", label: "Late" },
             ]}
           />
-          <Most label="Most late" r={top(rows, (s) => s.late)} value={`${top(rows, (s) => s.late)?.s.late ?? 0} days`} onOpen={onOpen} />
+          <Most label="Most late" r={top(rows, (s) => s.late)} value={dd(top(rows, (s) => s.late)?.s.late ?? 0)} onOpen={onOpen} />
         </Card>
 
         <Card title="Work hours">
@@ -232,7 +233,7 @@ export function SummaryCards({
               { n: sum((s) => s.lunchOver), cls: "bg-danger", label: "Over 60" },
             ]}
           />
-          <Most label="Most over 60 min" r={top(rows, (s) => s.lunchOver)} value={`${top(rows, (s) => s.lunchOver)?.s.lunchOver ?? 0} days`} onOpen={onOpen} />
+          <Most label="Most over 60 min" r={top(rows, (s) => s.lunchOver)} value={dd(top(rows, (s) => s.lunchOver)?.s.lunchOver ?? 0)} onOpen={onOpen} />
         </Card>
       </div>
     </div>

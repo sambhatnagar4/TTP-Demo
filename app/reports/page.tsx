@@ -32,7 +32,7 @@ const th = "px-2 py-2.5 text-left text-[11px] font-medium uppercase tracking-wid
 const td = "px-2 py-2 text-sm whitespace-nowrap"
 const departments = ["All", ...Array.from(new Set(tracked.map((e) => e.department)))]
 
-type SortKey = "rank" | "name" | "score" | "att" | "leaves" | "late" | "early" | "onTime" | "short" | "extra" | "breaks" | "over" | "trend"
+type SortKey = "rank" | "name" | "score" | "att" | "leaves" | "late" | "onTime" | "short" | "extra" | "breaks" | "over" | "trend"
 
 export default function ReportsPage() {
   const [role, setRole] = useState<Role>("hrAdmin")
@@ -76,7 +76,6 @@ export default function ReportsPage() {
         case "att": return s.attendancePct
         case "leaves": return s.leaveDays
         case "late": return s.late
-        case "early": return s.early
         case "onTime": return s.onTime
         case "short": return s.shortMin
         case "extra": return s.extraMin
@@ -268,7 +267,7 @@ export default function ReportsPage() {
               {/* rules */}
               <div className="space-y-1 rounded-xl bg-card px-4 py-2.5 text-xs text-muted-foreground">
                 <p>
-                  <span className="text-foreground">Rules used:</span> shift {fmtTime(SHIFT.start)} to {fmtTime(SHIFT.end)} · {SHIFT.grace} min grace · 60 min free for lunch and breaks · {fmtHrs(SHIFT.required)} of
+                  <span className="text-foreground">Rules used:</span> shift {fmtTime(SHIFT.start)} to {fmtTime(SHIFT.end)} · late after {fmtTime(SHIFT.start)}, no grace time · 60 min free for lunch and breaks · {fmtHrs(SHIFT.required)} of
                   work a day · {PAID_LEAVES_PER_YEAR} paid leaves a year · Sunday and holidays off · approved privileges are respected (no late mark if covered)
                 </p>
                 <p>
@@ -310,7 +309,6 @@ export default function ReportsPage() {
                         {sortTh("att", "Attendance")}
                         {sortTh("leaves", "Leaves")}
                         {sortTh("onTime", "On time")}
-                        {sortTh("early", "Early")}
                         {sortTh("late", "Late")}
                         {sortTh("short", "Short hrs")}
                         {sortTh("extra", "Extra hrs")}
@@ -352,7 +350,6 @@ export default function ReportsPage() {
                             {s.unplanned + s.unpaid > 0 && <span className="ml-1 text-xs text-danger" title="Unplanned or unpaid">({s.unplanned + s.unpaid} unpl.)</span>}
                           </td>
                           <td className={td}>{s.onTime}</td>
-                          <td className={td}>{s.early}</td>
                           <td className={cn(td, s.late / Math.max(1, s.timed) >= 0.15 && "text-danger")}>
                             {s.late}
                             {s.lateCovered > 0 && <span className="ml-1 text-xs text-info" title="Late but allowed by an approved privilege">+{s.lateCovered} priv.</span>}

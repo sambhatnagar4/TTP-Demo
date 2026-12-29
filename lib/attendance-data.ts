@@ -6,7 +6,8 @@ import { TODAY, employees, grantedItems, initialRequests, isActive, type Employe
 export const YEAR = 2026
 /** shift 10:30 AM to 8:00 PM (9.5 hrs in office, 60 min free for lunch and breaks, so 8.5 hrs of work).
     Times are minutes from midnight. */
-export const SHIFT = { start: 630, end: 1200, grace: 10, early: 15, freeBreak: 60, required: 510 }
+/** no grace time: in by 10:30 is on time, any minute after is late */
+export const SHIFT = { start: 630, end: 1200, freeBreak: 60, required: 510 }
 /** half day = half the work */
 export const HALF_REQUIRED = SHIFT.required / 2
 export const PAID_LEAVES_PER_YEAR = 18
@@ -79,10 +80,9 @@ export type Day = {
   /** worked minutes = time in office minus all breaks */
   net?: number
   required: number
-  /** minutes after shift start, only when beyond grace */
+  /** minutes after shift start, only when late */
   lateBy?: number
   lateCovered?: boolean
-  early?: boolean
   leftEarlyBy?: number
   leftEarlyCovered?: boolean
   missedPunch?: boolean
@@ -214,9 +214,9 @@ function build(e: Employee): Day[] {
       if (e.id === "CT1388" && m >= 10 && (dow === 1 || dow === 3 || dow === 5)) lateP = 0.7
       const r = rnd()
       let inT: number
-      if (r < lateP) inT = SHIFT.start + SHIFT.grace + 1 + Math.round(-Math.log(1 - rnd()) * p.lateMin)
-      else if (r < lateP + p.early) inT = SHIFT.start - SHIFT.early - Math.round(rnd() * 25)
-      else inT = SHIFT.start - 12 + Math.round(rnd() * 21)
+      if (r < lateP) inT = SHIFT.start + 2 + Math.round(-Math.log(1 - rnd()) * p.lateMin)
+      else if (r < lateP + p.early) inT = SHIFT.start - 15 - Math.round(rnd() * 25)
+      else inT = SHIFT.start - 18 + Math.round(rnd() * 18)
       inT = Math.min(inT, SHIFT.start + 170)
 
       const breaks = half ? 1 : Math.max(1, Math.round(p.breaks + gauss() * 1.1))
@@ -232,7 +232,7 @@ function build(e: Employee): Day[] {
       else outT = SHIFT.end + Math.round(p.stay + gauss() * 18 + lateMin * 0.5)
       outT = Math.max(outT, inT + 180)
 
-      const late = lateMin > SHIFT.grace
+      const late = lateMin > 0
       const lp = late ? privilegeOn(e.id, date, dow, "late_arrival") : null
       const leftEarlyBy = half ? 0 : Math.max(0, SHIFT.end - outT)
       const ep = leftEarlyBy > 10 ? privilegeOn(e.id, date, dow, "early_leave") : null
@@ -249,7 +249,6 @@ function build(e: Employee): Day[] {
         required: half ? HALF_REQUIRED : SHIFT.required,
         lateBy: late ? lateMin : undefined,
         lateCovered: late && !!lp && (lp.limit === undefined || lateMin <= lp.limit),
-        early: inT <= SHIFT.start - SHIFT.early,
         leftEarlyBy: leftEarlyBy > 10 ? leftEarlyBy : undefined,
         leftEarlyCovered: !!ep && (ep.limit === undefined || leftEarlyBy <= ep.limit),
         missedPunch: rnd() < p.missed / 25,
@@ -291,8 +290,8 @@ export type Summary = {
   nearOff: number
   paidUsed: number
   timed: number
+  /** came in by shift start (10:30) */
   onTime: number
-  early: number
   late: number
   lateCovered: number
   mondayLate: number
@@ -345,8 +344,8 @@ export function summarize(days: Day[]): Summary {
       bestEnd = d.date
     }
   }
-  // coming early is never "unsteady": early arrivals count as the same time
-  const ins = timed.map((d) => Math.max(d.in!, SHIFT.start - SHIFT.early))
+  // coming in before 10:30 is never "unsteady": every on-time arrival counts as 10:30
+  const ins = timed.map((d) => Math.max(d.in!, SHIFT.start))
   const mean = avg(ins)
   const spread = Math.sqrt(avg(ins.map((x) => (x - mean) ** 2)))
   const longest = full.reduce<Day | null>((a, d) => (!a || d.longestBreak! > a.longestBreak! ? d : a), null)
@@ -370,8 +369,7 @@ export function summarize(days: Day[]): Summary {
     nearOff: leaves.filter((d) => d.nearOff).length,
     paidUsed: planned + unplanned + half / 2,
     timed: timed.length,
-    onTime: timed.filter((d) => !d.lateBy && !d.early).length,
-    early: timed.filter((d) => d.early).length,
+    onTime: timed.filter((d) => d.in! <= SHIFT.start).length,
     late: late.length,
     lateCovered: timed.filter((d) => d.lateCovered).length,
     mondayLate: late.filter((d) => d.dow === 1).length,
@@ -458,7 +456,7 @@ export function insightsOf(id: string, s: Summary, p: Period): Insight[] {
     })
   if (s.lateStreak >= 3) out.push({ tone: "bad", text: `Late ${s.lateStreak} working days in a row (till ${fmtDay(s.lateStreakEnd!)})` })
   if (s.lateCovered) out.push({ tone: "info", text: `${pl(s.lateCovered, "late arrival")} covered by an approved privilege, not counted as late` })
-  if (s.early / t >= 0.3) out.push({ tone: "good", text: `Comes early most days: ${s.early} of ${s.timed} days before ${fmtTime(SHIFT.start - SHIFT.early)}` })
+  if (s.onTime / t >= 0.85) out.push({ tone: "good", text: `On time on ${s.onTime} of ${s.timed} days (in by ${fmtTime(SHIFT.start)})` })
   if (s.spread <= 9 && s.timed >= 5) out.push({ tone: "good", text: `Very steady arrival time (within about ±${Math.round(s.spread)} min every day)` })
   if (s.spread >= 22) out.push({ tone: "bad", text: `Arrival time changes a lot from day to day (±${Math.round(s.spread)} min)` })
   if (big(s.extraMin, 600)) out.push({ tone: "good", text: `Worked ${fmtHrs(s.extraMin)} more than required ${per}` })
@@ -525,7 +523,7 @@ export function writeSummary(id: string, s: Summary, p: Period, rank?: { rank: n
     topic: "Punctuality",
     tone: lateRate >= 0.15 ? "bad" : lateRate <= 0.05 ? "good" : "info",
     text: join([
-      `At work on ${days(s.timed)}: on time ${s.onTime}, early ${s.early}, late ${s.late}.`,
+      `At work on ${days(s.timed)}: on time (in by ${fmtTime(SHIFT.start)}) on ${s.onTime}, ${s.lateCovered ? `, late but allowed by privilege on ${s.lateCovered}` : ""} and late (after ${fmtTime(SHIFT.start)}) on ${s.late}.`,
       s.late ? `Late by ${Math.round(s.avgLateMin)} min on average.` : "Was never late.",
       s.mondayLate >= 2 && `${s.mondayLate} of the late days were Mondays.`,
       s.lateStreak >= 3 && `Was late ${s.lateStreak} working days in a row (till ${fmtDay(s.lateStreakEnd!)}).`,
