@@ -10,7 +10,7 @@ export const YEAR = 2026
 export const SHIFT = { start: 630, end: 1200, freeBreak: 60, required: 510 }
 /** half day = half the work */
 export const HALF_REQUIRED = SHIFT.required / 2
-export const PAID_LEAVES_PER_YEAR = 18
+export const PAID_LEAVES_PER_YEAR = 12
 
 export const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 export const monthShort = monthNames.map((m) => m.slice(0, 3))
@@ -121,17 +121,17 @@ type Profile = {
 }
 
 const profiles: Record<string, Profile> = {
-  CT1021: { late: 0.04, lateMin: 10, early: 0.4, stay: 30, leaveEarly: 0.01, breaks: 3, breakMin: 48, planned: 11, unplanned: 1.5, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.2 },
-  CT1150: { late: 0.09, lateMin: 14, early: 0.22, stay: 8, leaveEarly: 0.03, breaks: 3.4, breakMin: 55, planned: 13, unplanned: 3, unpaid: 0, half: 2, edgeBias: 0, wfh: 0.5, missed: 0.4 },
-  CT1002: { late: 0.03, lateMin: 10, early: 0.55, stay: 3, leaveEarly: 0.02, breaks: 3, breakMin: 52, planned: 14, unplanned: 1, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.1 },
-  CT1304: { late: 0.28, lateMin: 22, early: 0.05, stay: 18, leaveEarly: 0.02, breaks: 4, breakMin: 58, planned: 10, unplanned: 3, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 1.6 },
-  CT1388: { late: 0.12, lateMin: 14, early: 0.1, stay: 12, leaveEarly: 0.02, breaks: 2, breakMin: 34, planned: 8, unplanned: 2, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.3, drift: 0.4 },
-  CT1412: { late: 0.2, lateMin: 16, early: 0.05, stay: -8, leaveEarly: 0.12, breaks: 7, breakMin: 84, planned: 12, unplanned: 6, unpaid: 1, half: 4, edgeBias: 0.8, wfh: 0, missed: 1 },
-  CT1455: { late: 0.07, lateMin: 12, early: 0.15, stay: 4, leaveEarly: 0.03, breaks: 3.5, breakMin: 57, planned: 16, unplanned: 2, unpaid: 0, half: 2, edgeBias: 0, wfh: 0, missed: 0.3 },
-  CT1501: { late: 0.42, lateMin: 38, early: 0.02, stay: 35, leaveEarly: 0.01, breaks: 3, breakMin: 50, planned: 8, unplanned: 3, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.5 },
-  CT1520: { late: 0.15, lateMin: 15, early: 0.08, stay: -2, leaveEarly: 0.08, breaks: 4.6, breakMin: 70, planned: 10, unplanned: 8, unpaid: 2, half: 3, edgeBias: 2.5, wfh: 1, missed: 0.8, drift: -0.5 },
-  CT1544: { late: 0.33, lateMin: 20, early: 0.03, stay: -10, leaveEarly: 0.14, breaks: 6, breakMin: 78, planned: 10, unplanned: 6, unpaid: 1, half: 3, edgeBias: 1.5, wfh: 0, missed: 1.2, drift: 0.6 },
-  CT1560: { late: 0.11, lateMin: 14, early: 0.1, stay: 2, leaveEarly: 0.04, breaks: 4, breakMin: 62, planned: 14, unplanned: 4, unpaid: 0, half: 2, edgeBias: 0, wfh: 1.5, missed: 0.5 },
+  CT1021: { late: 0.04, lateMin: 10, early: 0.4, stay: 30, leaveEarly: 0.01, breaks: 3, breakMin: 48, planned: 7, unplanned: 1.5, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.2 },
+  CT1150: { late: 0.09, lateMin: 14, early: 0.22, stay: 8, leaveEarly: 0.03, breaks: 3.4, breakMin: 55, planned: 7, unplanned: 3, unpaid: 0, half: 2, edgeBias: 0, wfh: 0.5, missed: 0.4 },
+  CT1002: { late: 0.03, lateMin: 10, early: 0.55, stay: 3, leaveEarly: 0.02, breaks: 3, breakMin: 52, planned: 8, unplanned: 1, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.1 },
+  CT1304: { late: 0.28, lateMin: 22, early: 0.05, stay: 18, leaveEarly: 0.02, breaks: 4, breakMin: 58, planned: 6, unplanned: 2, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 1.6 },
+  CT1388: { late: 0.12, lateMin: 14, early: 0.1, stay: 12, leaveEarly: 0.02, breaks: 2, breakMin: 34, planned: 5, unplanned: 2, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.3, drift: 0.4 },
+  CT1412: { late: 0.2, lateMin: 16, early: 0.05, stay: -8, leaveEarly: 0.12, breaks: 7, breakMin: 84, planned: 10, unplanned: 7, unpaid: 1, half: 4, edgeBias: 0.8, wfh: 0, missed: 1 },
+  CT1455: { late: 0.07, lateMin: 12, early: 0.15, stay: 4, leaveEarly: 0.03, breaks: 3.5, breakMin: 57, planned: 10, unplanned: 2, unpaid: 0, half: 2, edgeBias: 0, wfh: 0, missed: 0.3 },
+  CT1501: { late: 0.42, lateMin: 38, early: 0.02, stay: 35, leaveEarly: 0.01, breaks: 3, breakMin: 50, planned: 7, unplanned: 3, unpaid: 0, half: 1, edgeBias: 0, wfh: 0, missed: 0.5 },
+  CT1520: { late: 0.15, lateMin: 15, early: 0.08, stay: -2, leaveEarly: 0.08, breaks: 4.6, breakMin: 70, planned: 6, unplanned: 4, unpaid: 1, half: 3, edgeBias: 2.5, wfh: 1, missed: 0.8, drift: -0.5 },
+  CT1544: { late: 0.33, lateMin: 20, early: 0.03, stay: -10, leaveEarly: 0.14, breaks: 6, breakMin: 78, planned: 6, unplanned: 6, unpaid: 1, half: 3, edgeBias: 1.5, wfh: 0, missed: 1.2, drift: 0.6 },
+  CT1560: { late: 0.11, lateMin: 14, early: 0.1, stay: 2, leaveEarly: 0.04, breaks: 4, breakMin: 62, planned: 6, unplanned: 4, unpaid: 0, half: 2, edgeBias: 0, wfh: 1.5, missed: 0.5 },
 }
 
 /** people in the report (the Director is not tracked) */
