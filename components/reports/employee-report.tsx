@@ -201,7 +201,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
             ["Break time a day", `${Math.round(s.avgBreakMin)} min`],
             ["Longest break", `${s.longestBreak} min`],
             ["Under 40 min (worked in lunch)", dd(s.lunchSkipped), s.lunchSkipped / bd >= 0.4 ? good : ""],
-            ["Within 60 min", dd(s.breakDays - s.lunchSkipped - s.lunchOver)],
+            ["40–60 min", dd(s.breakDays - s.lunchSkipped - s.lunchOver)],
             ["Over 60 min", dd(s.lunchOver), s.lunchOver / bd >= 0.2 ? bad : ""],
             ["Missed punches", times(s.missed), s.missed >= 3 ? bad : ""],
           ]}
@@ -327,7 +327,7 @@ export function EmployeeReport({ id, period, rank, of: total, onBack }: { id: st
                         <td className="px-3 py-1.5">{d.out !== undefined ? fmtTime(d.out) : ""}</td>
                         <td className={cn("px-3 py-1.5", short && bad)}>{d.net !== undefined ? fmtHrs(d.net) : ""}</td>
                         <td className="px-3 py-1.5">{d.breaks ?? ""}</td>
-                        <td className={cn("px-3 py-1.5", (d.breakMin ?? 0) > SHIFT.freeBreak + 10 && bad)}>{d.breakMin !== undefined ? `${d.breakMin} min` : ""}</td>
+                        <td className={cn("px-3 py-1.5", (d.breakMin ?? 0) > SHIFT.freeBreak && bad)}>{d.breakMin !== undefined ? `${d.breakMin} min` : ""}</td>
                         <td className="px-3 py-1.5 text-xs text-muted-foreground">
                           {[d.missedPunch && "Missed punch", d.leftEarlyBy && !d.leftEarlyCovered && `Left ${d.leftEarlyBy} min early`, d.nearOff && "Next to Sunday/holiday"].filter(Boolean).join(" · ")}
                         </td>

@@ -386,7 +386,7 @@ export function summarize(days: Day[]): Summary {
     longestBreak: longest?.longestBreak ?? 0,
     longestBreakOn: longest?.date,
     lunchSkipped: full.filter((d) => d.breakMin! < 40).length,
-    lunchOver: full.filter((d) => d.breakMin! > SHIFT.freeBreak + 10).length,
+    lunchOver: full.filter((d) => d.breakMin! > SHIFT.freeBreak).length,
     leftEarly: timed.filter((d) => d.leftEarlyBy && !d.leftEarlyCovered).length,
     leftEarlyCovered: timed.filter((d) => d.leftEarlyCovered).length,
     missed: timed.filter((d) => d.missedPunch).length,
